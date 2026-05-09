@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Stoic Scroll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500&family=Cormorant:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0c0c;
+    --surface: #161616;
+    --border: rgba(255,255,255,0.08);
+    --text-dim: rgba(255,255,255,0.35);
+    --text-mid: rgba(255,255,255,0.6);
+    --text: rgba(255,255,255,0.92);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* ─── SCREENS ─────────────────────────── */
+  .screen {
+    position: fixed; inset: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .screen.hidden {
+    opacity: 0; pointer-events: none;
+  }
+
+  /* ─── HOME ────────────────────────────── */
+  #home {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .app-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+
+  .app-logo span {
+    color: var(--text-dim);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    margin-left: 6px;
+  }
+
+  .header-icon {
+    width: 28px; height: 28px;
+    border: 0.5px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+
+  .header-icon svg { width: 14px; height: 14px; stroke: var(--text-mid); fill: none; }
+
+  /* Stories row */
+  .stories-row {
+    display: flex;
+    gap: 14px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .stories-row::-webkit-scrollbar { display: none; }
+
+  .story-bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .story-ring {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    padding: 2.5px;
+    background: conic-gradient(from 180deg, var(--ring-a), var(--ring-b), var(--ring-a));
+  }
+
+  .story-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .story-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    max-width: 58px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Grid */
+  .grid-section {
+    flex: 1;
+    padding: 4px 4px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .panel {
+    aspect-ratio: 3/4;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+
+  .panel:active { transform: scale(0.97); }
+  .panel.locked { cursor: default; }
+
+  .panel-bg {
+    position: absolute; inset: 0;
+    background: var(--panel-color);
+  }
+
+  .panel-texture {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(255,255,255,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(0,0,0,0.3) 0%, transparent 50%);
+  }
+
+  .panel-content {
+    position: absolute; inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px 14px;
+  }
+
+  .panel-numeral {
+    position: absolute;
+    top: 12px; right: 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 48px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.12);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    user-select: none;
+  }
+
+  .panel-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.88);
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+  }
+
+  .panel-count {
+    margin-top: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lock-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .lock-icon {
+    opacity: 0.3;
+  }
+
+  .lock-icon svg { width: 20px; height: 20px; stroke: white; fill: none; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 60px;
+    background: linear-gradient(to top, rgba(12,12,12,1) 60%, rgba(12,12,12,0));
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: 8px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px;
+    opacity: 0.35;
+    cursor: pointer;
+  }
+  .nav-item.active { opacity: 0.9; }
+  .nav-item svg { width: 22px; height: 22px; stroke: white; fill: none; stroke-width: 1.5; }
+
+  /* ─── READER ──────────────────────────── */
+  #reader {
+    background: var(--reader-bg, #1a1a1a);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: background 0.6s ease;
+    transform: translateY(0);
+  }
+
+  #reader.hidden {
+    transform: translateY(100%);
+    opacity: 1;
+  }
+
+  .reader-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    padding: 6px 0;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: rgba(255,255,255,0.8); }
+  .back-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+
+  .sentence-counter {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: rgba(255,255,255,0.35);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* Sentence stage */
+  .sentence-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chapter-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    transition: opacity 0.4s;
+  }
+
+  .sentence-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 4.5vw, 28px);
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.88);
+    text-align: center;
+    max-width: 520px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .sentence-text.italic-lead::first-letter {
+    font-size: 1.2em;
+    font-style: italic;
+  }
+
+  .attribution {
+    margin-top: 32px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.06em;
+    transition: opacity 0.4s;
+  }
+
+  .sentence-text.exit-up {
+    opacity: 0; transform: translateY(-40px);
+  }
+  .sentence-text.exit-down {
+    opacity: 0; transform: translateY(40px);
+  }
+  .sentence-text.enter {
+    opacity: 0; transform: translateY(0);
+  }
+
+  /* Nav arrows */
+  .nav-arrows {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px 20px 32px;
+    flex-shrink: 0;
+  }
+
+  .arrow-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+    opacity: 0.5;
+  }
+
+  .arrow-btn:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.25); opacity: 1; }
+  .arrow-btn.disabled { opacity: 0.15; pointer-events: none; }
+  .arrow-btn svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 1.5; }
+
+  .scroll-hint {
+    text-align: center;
+    padding-bottom: 20px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.18);
+    text-transform: uppercase;
+    font-family: 'Cinzel', serif;
+  }
+
+  /* Favourites button */
+  .heart-btn {
+    position: absolute;
+    top: 16px; right: 20px;
+    width: 40px; height: 40px;
+    border: 0.5px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: transparent;
+  }
+
+  .heart-btn:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .heart-btn svg {
+    width: 18px; height: 18px;
+    stroke: rgba(255,255,255,0.5);
+    fill: none;
+    transition: all 0.3s ease;
+  }
+
+  .heart-btn.liked svg {
+    fill: #E74C3C;
+    stroke: #E74C3C;
+  }
+
+  /* Favourites screen */
+  #favourites {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .fav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .fav-title {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+
+  .fav-list {
+    flex: 1;
+    padding: 20px 0;
+  }
+
+  .fav-item {
+    padding: 20px 20px;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .fav-item:hover {
+    background: rgba(255,255,255,0.03);
+  }
+
+  .fav-chapter {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .fav-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 12px;
+  }
+
+  .fav-delete {
+    display: inline-block;
+    padding: 4px 8px;
+    border: 0.5px solid rgba(255,255,255,0.2);
+    border-radius: 2px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+  }
+
+  .fav-delete:hover {
+    color: #E74C3C;
+    border-color: #E74C3C;
+  }
+
+  .fav-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: rgba(255,255,255,0.25);
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .fav-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  .fav-empty-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Search screen */
+  #search {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--bg);
+  }
+
+  .search-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 0.5px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .search-input::placeholder {
+    color: rgba(255,255,255,0.25);
+  }
+
+  .search-input:focus {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .search-close {
+    width: 28px; height: 28px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.5);
+    transition: color 0.2s;
+  }
+
+  .search-close:hover {
+    color: rgba(255,255,255,0.8);
+  }
+
+  .search-close svg {
+    width: 16px; height: 16px;
+    stroke: currentColor;
+    fill: none;
+  }
+
+  .search-results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 0;
+  }
+
+  .search-result-item {
+    padding: 16px 20px;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .search-result-item:hover {
+    background: rgba(255,255,255,0.04);
+  }
+
+  .search-result-chapter {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .search-result-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .search-result-text mark {
+    background: rgba(255,200,87,0.25);
+    color: #FFC857;
+    font-weight: 400;
+  }
+
+  .search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: rgba(255,255,255,0.25);
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .search-empty-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="screen" id="home">
+  <div class="app-header">
+    <div class="app-logo">STOIC SCROLL <span>Marcus Aurelius</span></div>
+    <div class="header-icon" onclick="openSearch()">
+      <svg viewBox="0 0 24 24" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+  </div>
+
+  <div class="stories-row">
+    <div class="story-bubble" onclick="openReader(0)">
+      <div class="story-ring" style="--ring-a:#7D3C28;--ring-b:#D4856A;">
+        <div class="story-inner">I</div>
+      </div>
+      <div class="story-label">Verus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(4)">
+      <div class="story-ring" style="--ring-a:#2D5A3D;--ring-b:#6BAA88;">
+        <div class="story-inner">II</div>
+      </div>
+      <div class="story-label">Circus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(6)">
+      <div class="story-ring" style="--ring-a:#1C2C4E;--ring-b:#5A7AB5;">
+        <div class="story-inner">III</div>
+      </div>
+      <div class="story-label">Diognetus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(10)">
+      <div class="story-ring" style="--ring-a:#3a2840;--ring-b:#7A5B9E;">
+        <div class="story-inner">IV</div>
+      </div>
+      <div class="story-label">Rusticus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(16)">
+      <div class="story-ring" style="--ring-a:#1a3a2a;--ring-b:#5B9E7A;">
+        <div class="story-inner">V</div>
+      </div>
+      <div class="story-label">Apollonius</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(20)">
+      <div class="story-ring" style="--ring-a:#3a3028;--ring-b:#9E8A5B;">
+        <div class="story-inner">VI</div>
+      </div>
+      <div class="story-label">Sextus</div>
+    </div>
+  </div>
+
+  <div class="grid-section">
+
+    <!-- Panel I -->
+    <div class="panel" style="--panel-color:#5C2318;" onclick="openReader(0)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">I</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Grandfather<br>Verus</div>
+        <div class="panel-count">4 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel II -->
+    <div class="panel" style="--panel-color:#1E4030;" onclick="openReader(4)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">II</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">The Circus<br>&amp; Labour</div>
+        <div class="panel-count">2 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel III -->
+    <div class="panel" style="--panel-color:#131C36;" onclick="openReader(6)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">III</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Diognetus<br>&amp; Wonders</div>
+        <div class="panel-count">4 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel IV -->
+    <div class="panel" style="--panel-color:#3a2840;" onclick="openReader(10)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">IV</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Rusticus<br>&amp; Study</div>
+        <div class="panel-count">6 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel V -->
+    <div class="panel" style="--panel-color:#1a3a2a;" onclick="openReader(16)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">V</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Apollonius<br>&amp; Virtue</div>
+        <div class="panel-count">4 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel VI -->
+    <div class="panel" style="--panel-color:#382618;" onclick="openReader(20)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">VI</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Sextus<br>&amp; Nature</div>
+        <div class="panel-count">6 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel VII -->
+    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(26)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">VII</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Alexander<br>Grammarian</div>
+        <div class="panel-count">1 sentence</div>
+      </div>
+    </div>
+
+    <!-- Panel VIII -->
+    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(27)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">VIII</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Fronto<br>&amp; Tyranny</div>
+        <div class="panel-count">1 sentence</div>
+      </div>
+    </div>
+
+    <!-- Panel IX -->
+    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(28)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">IX</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Alexander<br>Platonic</div>
+        <div class="panel-count">1 sentence</div>
+      </div>
+    </div>
+
+    <!-- Panel X -->
+    <div class="panel" style="--panel-color:#2a1f1f;" onclick="openReader(29)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">X</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Catulus<br>&amp; Friends</div>
+        <div class="panel-count">2 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel XI -->
+    <div class="panel" style="--panel-color:#1f2a1f;" onclick="openReader(31)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">XI</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Severus<br>&amp; Philosophy</div>
+        <div class="panel-count">4 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel XII -->
+    <div class="panel" style="--panel-color:#2a2a1f;" onclick="openReader(35)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">XII</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Claudius<br>Maximus</div>
+        <div class="panel-count">7 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel XIII -->
+    <div class="panel" style="--panel-color:#1f1f2a;" onclick="openReader(42)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">XIII</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">My Father<br>&amp; Character</div>
+        <div class="panel-count">27 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel XIV -->
+    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(69)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">XIV</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">From The<br>Gods</div>
+        <div class="panel-count">27 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel XV -->
+    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(96)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">XV</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">The Quadi<br>&amp; Kinship</div>
+        <div class="panel-count">7 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel XVI -->
+    <div class="panel" style="--panel-color:#1a1f2a;" onclick="openReader(103)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">XVI</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Flesh, Life<br>&amp; Reason</div>
+        <div class="panel-count">5 sentences</div>
+      </div>
+    </div>
+
+    <!-- Panel XVII -->
+    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(108)">
+      <div class="panel-bg"></div>
+      <div class="panel-texture"></div>
+      <div class="panel-numeral">XVII</div>
+      <div class="panel-content">
+        <div class="panel-label">Meditation</div>
+        <div class="panel-title">Providence<br>&amp; Nature</div>
+        <div class="panel-count">7 sentences</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div class="nav-item" onclick="openSearch()">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+    <div class="nav-item" onclick="openFavourites()">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ READER ═══════════════ -->
+<div class="screen hidden" id="reader">
+  <div class="reader-header">
+    <div class="back-btn" onclick="closeReader()">
+      <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Meditations
+    </div>
+    <div style="flex:1; display:flex; justify-content: center;">
+      <div class="sentence-counter" id="counter">1 / 100</div>
+    </div>
+    <div class="heart-btn" id="heart-btn" onclick="toggleFavourite()">
+      <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress" style="width: 10%"></div>
+  </div>
+
+  <div class="sentence-stage" id="stage">
+    <div class="chapter-label" id="chapter-label">Book I · I</div>
+    <div class="sentence-text" id="sentence-text"></div>
+    <div class="attribution">— Marcus Aurelius, Meditations</div>
+  </div>
+
+  <div class="nav-arrows">
+    <div class="arrow-btn disabled" id="btn-up" onclick="navigate(-1)">
+      <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+    </div>
+    <div class="arrow-btn" id="btn-down" onclick="navigate(1)">
+      <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </div>
+
+  <div class="scroll-hint" id="scroll-hint">scroll or swipe to continue</div>
+</div>
+
+<!-- ═══════════════ FAVOURITES ═══════════════ -->
+<div class="screen hidden" id="favourites">
+  <div class="fav-header">
+    <div class="fav-title">Saved Verses</div>
+    <div class="header-icon" onclick="closeFavourites()">
+      <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </div>
+  </div>
+  <div class="fav-list" id="fav-list">
+    <div class="fav-empty">
+      <div class="fav-empty-icon">♡</div>
+      <div class="fav-empty-text">No saved verses yet.<br>Heart a sentence to save it.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SEARCH ═══════════════ -->
+<div class="screen hidden" id="search">
+  <div class="search-header">
+    <input type="text" class="search-input" id="search-input" placeholder="Search verses..." autocomplete="off">
+    <button class="search-close" onclick="closeSearch()">
+      <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="search-results" id="search-results">
+    <div class="search-empty">
+      <div class="search-empty-text">Start typing to search</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const sentences = [
+  { text: "Of my grandfather Verus I have learned to be gentle and meek, and to refrain from all anger and passion.", chapter: "Book I · I", bg: "#1a0d0a" },
+  { text: "From the fame and memory of him that begot me I have learned both shamefastness and manlike behaviour.", chapter: "Book I · I", bg: "#1a0d0a" },
+  { text: "Of my mother I have learned to be religious, and bountiful; and to forbear, not only to do, but to intend any evil; to content myself with a spare diet, and to fly all such excess as is incidental to great wealth.", chapter: "Book I · I", bg: "#1a0d0a" },
+  { text: "Of my great-grandfather, both to frequent public schools and auditories, and to get me good and able teachers at home; and that I ought not to think much, if upon such occasions, I were at excessive charges.", chapter: "Book I · I", bg: "#1a0d0a" },
+  { text: "Of him that brought me up, not to be fondly addicted to either of the two great factions of the coursers in the circus, called Prasini, and Veneti: nor in the amphitheatre partially to favour any of the gladiators, or fencers, as either the Parmularii, or the Secutores.", chapter: "Book I · II", bg: "#0a1510" },
+  { text: "Moreover, to endure labour; nor to need many things; when I have anything to do, to do it myself rather than by others; not to meddle with many businesses; and not easily to admit of any slander.", chapter: "Book I · II", bg: "#0a1510" },
+  { text: "Of Diognetus, not to busy myself about vain things, and not easily to believe those things, which are commonly spoken, by such as take upon them to work wonders, and by sorcerers, or prestidigitators, and impostors; concerning the power of charms, and their driving out of demons, or evil spirits; and the like.", chapter: "Book I · III", bg: "#090d18" },
+  { text: "Not to keep quails for the game; nor to be mad after such things.", chapter: "Book I · III", bg: "#090d18" },
+  { text: "Not to be offended with other men's liberty of speech, and to apply myself unto philosophy.", chapter: "Book I · III", bg: "#090d18" },
+  { text: "Him also I must thank, that ever I heard first Bacchius, then Tandasis and Marcianus, and that I did write dialogues in my youth; and that I took liking to the philosophers' little couch and skins, and such other things, which by the Grecian discipline are proper to those who profess philosophy.", chapter: "Book I · III", bg: "#090d18" },
+  { text: "To Rusticus I am beholding, that I first entered into the conceit that my life wanted some redress and cure.", chapter: "Book I · IV", bg: "#1a1410" },
+  { text: "And then, that I did not fall into the ambition of ordinary sophists, either to write tracts concerning the common theorems, or to exhort men unto virtue and the study of philosophy by public orations; as also that I never by way of ostentation did affect to show myself an active able man, for any kind of bodily exercises.", chapter: "Book I · IV", bg: "#1a1410" },
+  { text: "And that I gave over the study of rhetoric and poetry, and of elegant neat language.", chapter: "Book I · IV", bg: "#1a1410" },
+  { text: "That I did not use to walk about the house in my long robe, nor to do any such things.", chapter: "Book I · IV", bg: "#1a1410" },
+  { text: "Moreover I learned of him to write letters without any affectation, or curiosity; such as that was, which by him was written to my mother from Sinuessa: and to be easy and ready to be reconciled, and well pleased again with them that had offended me, as soon as any of them would be content to seek unto me again.", chapter: "Book I · IV", bg: "#1a1410" },
+  { text: "To read with diligence; not to rest satisfied with a light and superficial knowledge, nor quickly to assent to things commonly spoken of: whom also I must thank that ever I lighted upon Epictetus his Hypomnemata, or moral commentaries and common-factions: which also he gave me of his own.", chapter: "Book I · IV", bg: "#1a1410" },
+  { text: "From Apollonius, true liberty, and unvariable steadfastness, and not to regard anything at all, though never so little, but right and reason: and always, whether in the sharpest pains, or after the loss of a child, or in long diseases, to be still the same man.", chapter: "Book I · V", bg: "#0d1a16" },
+  { text: "Who also was a present and visible example unto me, that it was possible for the same man to be both vehement and remiss: a man not subject to be vexed, and offended with the incapacity of his scholars and auditors in his lectures and expositions.", chapter: "Book I · V", bg: "#0d1a16" },
+  { text: "And a true pattern of a man who of all his good gifts and faculties, least esteemed in himself, that his excellent skill and ability to teach and persuade others the common theorems and maxims of the Stoic philosophy.", chapter: "Book I · V", bg: "#0d1a16" },
+  { text: "Of him also I learned how to receive favours and kindnesses from friends, so that I might not become obnoxious unto them, nor more yielding upon occasion, than in right I ought; and yet so that I should not pass them neither, as an unsensible and unthankful man.", chapter: "Book I · V", bg: "#0d1a16" },
+  { text: "Of Sextus, mildness and the pattern of a family governed with paternal affection; and a purpose to live according to nature: to be grave without affectation.", chapter: "Book I · VI", bg: "#141206" },
+  { text: "To observe carefully the several dispositions of my friends, not to be offended with idiots, nor unseasonably to set upon those that are carried with the vulgar opinions, with the theorems, and tenets of philosophers.", chapter: "Book I · VI", bg: "#141206" },
+  { text: "His conversation being an example how a man might accommodate himself to all men and companies; so that though his company were sweeter and more pleasing than any flatterer's cogging and fawning; yet was it at the same time most respected and reverenced.", chapter: "Book I · VI", bg: "#141206" },
+  { text: "Who also had a proper happiness and faculty, rationally and methodically to find out, and set in order all necessary determinations and instructions for a man's life.", chapter: "Book I · VI", bg: "#141206" },
+  { text: "A man without ever the least appearance of anger, or any other passion; able at the same time most exactly to observe the Stoic Apathia, or unpassionateness, and yet to be most tender-hearted.", chapter: "Book I · VI", bg: "#141206" },
+  { text: "Ever of good credit; and yet almost without any noise, or rumour: very learned, and yet making little show.", chapter: "Book I · VI", bg: "#141206" },
+  { text: "From Alexander the Grammarian, to be un-reprovable myself, and not reproachfully to reprehend any man for a barbarism, or a solecism, or any false pronunciation, but dextrously by way of answer, or testimony, or confirmation of the same matter to utter it as it should have been spoken.", chapter: "Book I · VII", bg: "#1a0f0a" },
+  { text: "Of Fronto, to how much envy and fraud and hypocrisy the state of a tyrannous king is subject unto, and how they who are commonly called εὐπατρίδαι, i.e. nobly born, are in some sort incapable, or void of natural affection.", chapter: "Book I · VIII", bg: "#0a1513" },
+  { text: "Of Alexander the Platonic, not often nor without great necessity to say, or to write to any man in a letter, 'I am not at leisure'; nor in this manner still to put off those duties, which we owe to our friends and acquaintances.", chapter: "Book I · IX", bg: "#180a15" },
+  { text: "Of Catulus, not to contemn any friend's expostulation, though unjust, but to strive to reduce him to his former disposition: freely and heartily to speak well of all my masters upon any occasion.", chapter: "Book I · X", bg: "#14120a" },
+  { text: "And to love my children with true affection.", chapter: "Book I · X", bg: "#14120a" },
+  { text: "From my brother Severus, to be kind and loving to all them of my house and family; by whom also I came to the knowledge of Thrasea and Helvidius, and Cato, and Dio, and Brutus.", chapter: "Book I · XI", bg: "#0a1410" },
+  { text: "He it was also that did put me in the first conceit and desire of an equal commonwealth, administered by justice and equality; and of a kingdom wherein should be regarded nothing more than the good and welfare of the subjects.", chapter: "Book I · XI", bg: "#0a1410" },
+  { text: "Of him also, to observe a constant tenor, not interrupted, with any other cares and distractions, in the study and esteem of philosophy: to be bountiful and liberal in the largest measure; always to hope the best; and to be confident that my friends love me.", chapter: "Book I · XI", bg: "#0a1410" },
+  { text: "In whom I moreover observed open dealing towards those whom he reproved at any time, and that his friends might without all doubt know what he would, or would not, so open and plain was he.", chapter: "Book I · XI", bg: "#0a1410" },
+  { text: "From Claudius Maximus, in all things to endeavour to have power of myself, and in nothing to be carried about; to be cheerful and courageous in all sudden chances and accidents, as in sicknesses.", chapter: "Book I · XII", bg: "#10140a" },
+  { text: "To love mildness, and moderation, and gravity: and to do my business, whatsoever it be, thoroughly, and without querulousness.", chapter: "Book I · XII", bg: "#10140a" },
+  { text: "Whatsoever he said, all men believed him that as he spake, so he thought, and whatsoever he did, that he did it with a good intent.", chapter: "Book I · XII", bg: "#10140a" },
+  { text: "His manner was, never to wonder at anything; never to be in haste, and yet never slow: nor to be perplexed, or dejected, or at any time unseemly, or excessively to laugh.", chapter: "Book I · XII", bg: "#10140a" },
+  { text: "Nor to be angry, or suspicious, but ever ready to do good, and to forgive, and to speak truth.", chapter: "Book I · XII", bg: "#10140a" },
+  { text: "And all this, as one that seemed rather of himself to have been straight and right, than ever to have been rectified or redressed; neither was there any man that ever thought himself undervalued by him, or that could find in his heart, to think himself a better man than he.", chapter: "Book I · XII", bg: "#10140a" },
+  { text: "He would also be very pleasant and gracious.", chapter: "Book I · XII", bg: "#10140a" },
+  { text: "In my father, I observed his meekness; his constancy without wavering in those things, which after a due examination and deliberation, he had determined.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "How free from all vanity he carried himself in matter of honour and dignity, as they are esteemed: his laboriousness and assiduity, his readiness to hear any man, that had aught to say tending to any common good.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "How generally and impartially he would give every man his due; his skill and knowledge, when rigour or extremity, or when remissness or moderation was in season; how he did abstain from all unchaste love of youths.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "His moderate condescending to other men's occasions as an ordinary man, neither absolutely requiring of his friends, that they should wait upon him at his ordinary meals, nor that they should of necessity accompany him in his journeys.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "And that whensoever any business upon some necessary occasions was to be put off and omitted before it could be ended, he was ever found when he went about it again, the same man that he was before.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "His accurate examination of things in consultations, and patient hearing of others. He would not hastily give over the search of the matter, as one easy to be satisfied with sudden notions and apprehensions.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "His care to preserve his friends; how neither at any time he would carry himself towards them with disdainful neglect, and grow weary of them; nor yet at any time be madly fond of them.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "His contented mind in all things, his cheerful countenance, his care to foresee things afar off, and to take order for the least, without any noise or clamour.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "Moreover how all acclamations and flattery were repressed by him: how carefully he observed all things necessary to the government, and kept an account of the common expenses, and how patiently he did abide that he was reprehended by some for this his strict and rigid kind of dealing.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "How he was neither a superstitious worshipper of the gods, nor an ambitious pleaser of men, or studious of popular applause; but sober in all things, and everywhere observant of that which was fitting; no affecter of novelties.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "In those things which conduced to his ease and convenience, plenty whereof his fortune did afford him, without pride and bragging, yet with all freedom and liberty.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "So that as he did freely enjoy them without any anxiety or affectation when they were present; so when absent, he found no want of them.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "Moreover, that he was never commended by any man, as either a learned acute man, or an obsequious officious man, or a fine orator; but as a ripe mature man, a perfect sound man; one that could not endure to be flattered; able to govern both himself and others.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "Moreover, how much he did honour all true philosophers, without upbraiding those that were not so; his sociableness, his gracious and delightful conversation, but never unto satiety.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "His care of his body within bounds and measure, not as one that desired to live long, or over-studious of neatness, and elegancy; and yet not as one that did not regard it.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "So that through his own care and providence, he seldom needed any inward physic, or outward applications.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "But especially how ingeniously he would yield to any that had obtained any peculiar faculty, as either eloquence, or the knowledge of the laws, or of ancient customs, or the like; and how he concurred with them, in his best care and endeavour that every one of them might in his kind be regarded and esteemed.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "And although he did all things carefully after the ancient customs of his forefathers, yet even of this was he not desirous that men should take notice, that he did imitate ancient customs.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "Again, how he was not easily moved and tossed up and down, but loved to be constant, both in the same places and businesses; and how after his great fits of headache he would return fresh and vigorous to his wonted affairs.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "Again, that secrets he neither had many, nor often, and such only as concerned public matters: his discretion and moderation, in exhibiting of the public sights and shows for the pleasure and pastime of the people; in public buildings and congiaries, and the like.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "In all these things, having a respect unto men only as men, and to the equity of the things themselves, and not unto the glory that might follow.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "Never wont to use the baths at unseasonable hours; no builder; never curious, or solicitous, either about his meat, or about the workmanship, or colour of his clothes, or about anything that belonged to external beauty.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "In all his conversation, far from all inhumanity, all boldness, and incivility, all greediness and impetuosity; never doing anything with such earnestness, and intention, that a man could say of him, that he did sweat about it.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "But contrariwise, all things distinctly, as at leisure; without trouble; orderly, soundly, and agreeably.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "A man might have applied that to him, which is recorded of Socrates, that he knew how to want, and to enjoy those things, in the want whereof, most men show themselves weak; and in the fruition, intemperate.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "But to hold out firm and constant, and to keep within the compass of true moderation and sobriety in either estate, is proper to a man, who hath a perfect and invincible soul; such as he showed himself in the sickness of Maximus.", chapter: "Book I · XIII", bg: "#1a140d" },
+  { text: "From the gods I received that I had good grandfathers, and parents, a good sister, good masters, good domestics, loving kinsmen, almost all that I have.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "And that I never through haste and rashness transgressed against any of them, notwithstanding that my disposition was such, as that such a thing might very well have been committed by me, but that it was the mercy of the gods, to prevent such a concurring of matters and occasions, as might make me to incur this blame.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I was not long brought up by the concubine of my father; that I preserved the flower of my youth.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I took not upon me to be a man before my time, but rather put it off longer than I needed.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I lived under the government of my lord and father, who would take away from me all pride and vainglory, and reduce me to that conceit that it was not impossible for a prince to live in the court without a troop of guards and followers, extraordinary apparel, such and such torches and statues, and other like particulars of state and magnificence.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "But that a man may reduce and contract himself almost to the state of a private man, and yet for all that not to become the more base and remiss in those public matters and affairs, wherein power and authority is requisite.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I have had such a brother, who by his own example might stir me up to think of myself; and by his respect and love, delight and please me.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I have got ingenuous children, and that they were not born distorted, nor with any other natural deformity.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I was no great proficient in the study of rhetoric and poetry, and of other faculties, which perchance I might have dwelt upon, if I had found myself to go on in them with success.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I did by times prefer those, by whom I was brought up, to such places and dignities, which they seemed unto me most to desire; and that I did not put them off with hope and expectation.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I ever knew Apollonius and Rusticus, and Maximus.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I have had occasion often and effectually to consider and meditate with myself, concerning that life which is according to nature, what the nature and manner of it is.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "So that as for the gods and such suggestions, helps and inspirations, as might be expected from them, nothing did hinder, but that I might have begun long before to live according to nature.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "Or that even now that I was not yet partaker and in present possession of that life, that I myself, in that I did not observe those inward motions and suggestions of the gods, was the only cause of it.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That my body in such a life, hath been able to hold out so long.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I never had to do with Benedicta and Theodotus, yea and afterwards when I fell into some fits of love, I was soon cured.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That having been often displeased with Rusticus, I never did him anything for which afterwards I had occasion to repent.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That it being so that my mother was to die young, yet she lived with me all her latter years.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That as often as I had a purpose to help and succour any that either were poor, or fallen into some present necessity, I never was answered by my officers that there was not ready money enough to do it.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "And that I myself never had occasion to require the like succour from any other.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I have such a wife, so obedient, so loving, so ingenuous.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That I had choice of fit and able men, to whom I might commit the bringing up of my children.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "That by dreams I have received help, as for other things, so in particular, how I might stay my casting of blood, and cure my dizziness.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "And when I did first apply myself to philosophy, that I did not fall into the hands of some sophists, or spent my time either in reading the manifold volumes of ordinary philosophers, nor in practising myself in the solution of arguments and fallacies.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "Nor dwelt upon the studies of the meteors, and other natural curiosities. All these things without the assistance of the gods, and fortune, could not have been.", chapter: "Book I · XIV", bg: "#0a1a0f" },
+  { text: "Betimes in the morning say to thyself, This day I shall have to do with an idle curious man, with an unthankful man, a railer, a crafty, false, or an envious man; an unsociable uncharitable man.", chapter: "Book I · XV", bg: "#1a0a0a" },
+  { text: "All these ill qualities have happened unto them, through ignorance of that which is truly good and truly bad.", chapter: "Book I · XV", bg: "#1a0a0a" },
+  { text: "But I that understand the nature of that which is good, that it only is to be desired, and of that which is bad, that it only is truly odious and shameful.", chapter: "Book I · XV", bg: "#1a0a0a" },
+  { text: "Who know moreover, that this transgressor, whosoever he be, is my kinsman, not by the same blood and seed, but by participation of the same reason, and of the same divine particle.", chapter: "Book I · XV", bg: "#1a0a0a" },
+  { text: "How can I either be hurt by any of those, since it is not in their power to make me incur anything that is truly reproachful?", chapter: "Book I · XV", bg: "#1a0a0a" },
+  { text: "Or angry, and ill affected towards him, who by nature is so near unto me? For we are all born to be fellow-workers, as the feet, the hands, and the eyelids; as the rows of the upper and under teeth.", chapter: "Book I · XV", bg: "#1a0a0a" },
+  { text: "For such therefore to be in opposition, is against nature; and what is it to chafe at, and to be averse from, but to be in opposition?", chapter: "Book I · XV", bg: "#1a0a0a" },
+  { text: "Whatsoever I am, is either flesh, or life, or that which we commonly call the mistress and overruling part of man; reason.", chapter: "Book I · XVI", bg: "#0d0d0d" },
+  { text: "Away with thy books, suffer not thy mind any more to be distracted, and carried to and fro; for it will not be; but as even now ready to die, think little of thy flesh: blood, bones, and a skin; a pretty piece of knit and twisted work, consisting of nerves, veins and arteries; think no more of it, than so.", chapter: "Book I · XVI", bg: "#0d0d0d" },
+  { text: "And as for thy life, consider what it is; a wind; not one constant wind neither, but every moment of an hour let out, and sucked in again.", chapter: "Book I · XVI", bg: "#0d0d0d" },
+  { text: "The third, is thy ruling part; and here consider: Thou art an old man; suffer not that excellent part to be brought in subjection, and to become slavish.", chapter: "Book I · XVI", bg: "#0d0d0d" },
+  { text: "Suffer it not to be drawn up and down with unreasonable and unsociable lusts and motions, as it were with wires and nerves; suffer it not any more, either to repine at anything now present, or to fear and fly anything to come, which the destiny hath appointed thee.", chapter: "Book I · XVI", bg: "#0d0d0d" },
+  { text: "Whatsoever proceeds from the gods immediately, that any man will grant totally depends from their divine providence.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+  { text: "As for those things that are commonly said to happen by fortune, even those must be conceived to have dependence from nature, or from that first and general connection, and concatenation of all those things, which more apparently by the divine providence are administered and brought to pass.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+  { text: "All things flow from thence: and whatsoever it is that is, is both necessary, and conducing to the whole, of which thou art part.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+  { text: "And whatsoever it is that is requisite and necessary for the preservation of the general, must of necessity for every particular nature, be good and behoveful.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+  { text: "And as for the whole, it is preserved, as by the perpetual mutation and conversion of the simple elements one into another, so also by the mutation, and alteration of things mixed and compounded.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+  { text: "Let these things suffice thee; let them be always unto thee, as thy general rules and precepts.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+  { text: "As for thy thirst after books, away with it with all speed, that thou die not murmuring and complaining, but truly meek and well satisfied, and from thy heart thankful unto the gods.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+];
+
+let current = 0;
+let isTransitioning = false;
+let hintShown = false;
+let favourites = [];
+
+const readerEl = document.getElementById('reader');
+const sentenceEl = document.getElementById('sentence-text');
+const counterEl = document.getElementById('counter');
+const progressEl = document.getElementById('progress');
+const chapterEl = document.getElementById('chapter-label');
+const btnUp = document.getElementById('btn-up');
+const btnDown = document.getElementById('btn-down');
+const scrollHint = document.getElementById('scroll-hint');
+const homeEl = document.getElementById('home');
+const heartBtn = document.getElementById('heart-btn');
+const favouritesEl = document.getElementById('favourites');
+const favListEl = document.getElementById('fav-list');
+
+// Load favourites from localStorage
+function loadFavourites() {
+  const stored = localStorage.getItem('stoic-scroll-favourites');
+  favourites = stored ? JSON.parse(stored) : [];
+}
+
+// Save favourites to localStorage
+function saveFavourites() {
+  localStorage.setItem('stoic-scroll-favourites', JSON.stringify(favourites));
+}
+
+// Check if current sentence is favourited
+function isFavourited(index) {
+  return favourites.some(f => f.index === index);
+}
+
+// Toggle favourite
+function toggleFavourite() {
+  const index = current;
+  const isFav = isFavourited(index);
+  
+  if (isFav) {
+    favourites = favourites.filter(f => f.index !== index);
+    heartBtn.classList.remove('liked');
+  } else {
+    favourites.push({
+      index: index,
+      text: sentences[index].text,
+      chapter: sentences[index].chapter
+    });
+    heartBtn.classList.add('liked');
+  }
+  
+  saveFavourites();
+}
+
+// Update heart button state
+function updateHeartButton() {
+  if (isFavourited(current)) {
+    heartBtn.classList.add('liked');
+  } else {
+    heartBtn.classList.remove('liked');
+  }
+}
+
+// Open favourites screen
+function openFavourites() {
+  homeEl.classList.add('hidden');
+  favouritesEl.classList.remove('hidden');
+  renderFavourites();
+}
+
+// Close favourites screen
+function closeFavourites() {
+  favouritesEl.classList.add('hidden');
+  homeEl.classList.remove('hidden');
+}
+
+// Render favourites list
+function renderFavourites() {
+  if (favourites.length === 0) {
+    favListEl.innerHTML = `<div class="fav-empty">
+      <div class="fav-empty-icon">♡</div>
+      <div class="fav-empty-text">No saved verses yet.<br>Heart a sentence to save it.</div>
+    </div>`;
+    return;
+  }
+
+  favListEl.innerHTML = favourites.map((fav, i) => `
+    <div class="fav-item" onclick="viewFavourite(${fav.index})">
+      <div class="fav-chapter">${fav.chapter}</div>
+      <div class="fav-text">${fav.text}</div>
+      <div class="fav-delete" onclick="event.stopPropagation(); deleteFavourite(${i})">Remove</div>
+    </div>
+  `).join('');
+}
+
+// View a favourited sentence
+function viewFavourite(index) {
+  closeFavourites();
+  openReader(index);
+}
+
+// Delete a favourite
+function deleteFavourite(i) {
+  favourites.splice(i, 1);
+  saveFavourites();
+  renderFavourites();
+}
+
+function openReader(index) {
+  current = index;
+  renderSentence(false);
+  updateHeartButton();
+  homeEl.classList.add('hidden');
+  readerEl.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReader() {
+  readerEl.classList.add('hidden');
+  homeEl.classList.remove('hidden');
+  document.body.style.overflow = 'auto';
+}
+
+function renderSentence(animate) {
+  const s = sentences[current];
+  readerEl.style.setProperty('--reader-bg', s.bg);
+
+  const pct = ((current + 1) / sentences.length) * 100;
+  counterEl.textContent = (current + 1) + ' / ' + sentences.length;
+  progressEl.style.width = pct + '%';
+  chapterEl.textContent = s.chapter;
+  sentenceEl.textContent = s.text;
+
+  btnUp.classList.toggle('disabled', current === 0);
+  btnDown.classList.toggle('disabled', current === sentences.length - 1);
+
+  if (!hintShown && current > 0) {
+    scrollHint.style.opacity = '0';
+    hintShown = true;
+  }
+  
+  updateHeartButton();
+}
+
+function navigate(dir) {
+  if (isTransitioning) return;
+  const next = current + dir;
+  if (next < 0 || next >= sentences.length) return;
+
+  isTransitioning = true;
+
+  sentenceEl.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+  sentenceEl.style.opacity = '0';
+  sentenceEl.style.transform = dir > 0 ? 'translateY(-30px)' : 'translateY(30px)';
+
+  setTimeout(() => {
+    current = next;
+    const s = sentences[current];
+    readerEl.style.background = s.bg;
+
+    sentenceEl.textContent = s.text;
+    chapterEl.textContent = s.chapter;
+    sentenceEl.style.transition = 'none';
+    sentenceEl.style.transform = dir > 0 ? 'translateY(30px)' : 'translateY(-30px)';
+    sentenceEl.style.opacity = '0';
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        sentenceEl.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        sentenceEl.style.opacity = '1';
+        sentenceEl.style.transform = 'translateY(0)';
+
+        const pct = ((current + 1) / sentences.length) * 100;
+        counterEl.textContent = (current + 1) + ' / ' + sentences.length;
+        progressEl.style.width = pct + '%';
+        chapterEl.textContent = sentences[current].chapter;
+
+        btnUp.classList.toggle('disabled', current === 0);
+        btnDown.classList.toggle('disabled', current === sentences.length - 1);
+
+        if (!hintShown) {
+          scrollHint.style.opacity = '0';
+          hintShown = true;
+        }
+        
+        updateHeartButton();
+
+        setTimeout(() => { isTransitioning = false; }, 300);
+      });
+    });
+  }, 220);
+}
+
+// Search
+const searchEl = document.getElementById('search');
+const searchInput = document.getElementById('search-input');
+const searchResultsEl = document.getElementById('search-results');
+
+function openSearch() {
+  homeEl.classList.add('hidden');
+  searchEl.classList.remove('hidden');
+  setTimeout(() => searchInput.focus(), 100);
+}
+
+function closeSearch() {
+  searchEl.classList.add('hidden');
+  homeEl.classList.remove('hidden');
+  searchInput.value = '';
+}
+
+function handleSearch(query) {
+  const q = query.toLowerCase().trim();
+  
+  if (!q) {
+    searchResultsEl.innerHTML = `<div class="search-empty">
+      <div class="search-empty-text">Start typing to search</div>
+    </div>`;
+    return;
+  }
+
+  const results = sentences
+    .map((s, i) => ({ ...s, index: i }))
+    .filter(s => s.text.toLowerCase().includes(q));
+
+  if (results.length === 0) {
+    searchResultsEl.innerHTML = `<div class="search-empty">
+      <div class="search-empty-text">No verses found</div>
+    </div>`;
+    return;
+  }
+
+  searchResultsEl.innerHTML = results.map(r => {
+    const highlighted = r.text.replace(
+      new RegExp(`(${q})`, 'gi'),
+      '<mark>$1</mark>'
+    );
+    return `
+      <div class="search-result-item" onclick="viewSearchResult(${r.index})">
+        <div class="search-result-chapter">${r.chapter}</div>
+        <div class="search-result-text">${highlighted}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function viewSearchResult(index) {
+  closeSearch();
+  openReader(index);
+}
+
+// Search input listener
+searchInput.addEventListener('input', (e) => handleSearch(e.target.value));
+window.addEventListener('wheel', (e) => {
+  if (readerEl.classList.contains('hidden')) return;
+  e.preventDefault();
+  wheelAccum += e.deltaY;
+  clearTimeout(wheelTimer);
+  wheelTimer = setTimeout(() => { wheelAccum = 0; }, 150);
+  if (Math.abs(wheelAccum) > 60) {
+    navigate(wheelAccum > 0 ? 1 : -1);
+    wheelAccum = 0;
+  }
+}, { passive: false });
+
+// Touch
+let touchStartY = 0;
+window.addEventListener('touchstart', (e) => {
+  if (readerEl.classList.contains('hidden')) return;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+window.addEventListener('touchend', (e) => {
+  if (readerEl.classList.contains('hidden')) return;
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  if (Math.abs(dy) > 45) navigate(dy > 0 ? 1 : -1);
+}, { passive: true });
+
+// Keyboard
+window.addEventListener('keydown', (e) => {
+  if (!searchEl.classList.contains('hidden')) {
+    if (e.key === 'Escape') closeSearch();
+    return;
+  }
+  if (readerEl.classList.contains('hidden')) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') navigate(1);
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') navigate(-1);
+  if (e.key === 'Escape') closeReader();
+});
+
+// Init
+loadFavourites();
+renderSentence(false);
+</script>
+</body>
+</html>
