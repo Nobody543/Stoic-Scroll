@@ -313,6 +313,63 @@
     overflow: hidden;
   }
 
+  /* Flip Card */
+  .flip-card {
+    width: 100%;
+    max-width: 520px;
+    height: 280px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+
+  .flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-front, .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+  }
+
+  .flip-card-front {
+    background: rgba(0,0,0,0.3);
+    color: var(--text);
+  }
+
+  .flip-card-back {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.8);
+    transform: rotateY(180deg);
+  }
+
+  .flip-hint {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
   .chapter-label {
     font-family: 'Cinzel', serif;
     font-size: 11px;
@@ -635,6 +692,72 @@
     font-size: 16px;
     letter-spacing: 0.04em;
   }
+
+  /* Flip card animation */
+  .sentence-card {
+    perspective: 1000px;
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sentence-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+
+  .sentence-card-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .sentence-card-front, .sentence-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+  }
+
+  .sentence-card-back {
+    transform: rotateY(180deg);
+    background: rgba(0,0,0,0.3);
+    overflow-y: auto;
+  }
+
+  .notes-content {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.8);
+    text-align: left;
+    max-width: 500px;
+  }
+
+  .notes-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .flip-hint {
+    position: absolute;
+    bottom: 20px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+  }
 </style>
 </head>
 <body>
@@ -655,41 +778,107 @@
       </div>
       <div class="story-label">Verus</div>
     </div>
-    <div class="story-bubble" onclick="openReader(4)">
-      <div class="story-ring" style="--ring-a:#2D5A3D;--ring-b:#6BAA88;">
+    <div class="story-bubble" onclick="openReader(1)">
+      <div class="story-ring" style="--ring-a:#6B4A3A;--ring-b:#C68A75;">
         <div class="story-inner">II</div>
       </div>
-      <div class="story-label">Circus</div>
+      <div class="story-label">Father</div>
     </div>
-    <div class="story-bubble" onclick="openReader(6)">
-      <div class="story-ring" style="--ring-a:#1C2C4E;--ring-b:#5A7AB5;">
+    <div class="story-bubble" onclick="openReader(2)">
+      <div class="story-ring" style="--ring-a:#2D5A3D;--ring-b:#6BAA88;">
         <div class="story-inner">III</div>
+      </div>
+      <div class="story-label">Mother</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(3)">
+      <div class="story-ring" style="--ring-a:#3A4F5A;--ring-b:#7B9BAA;">
+        <div class="story-inner">IV</div>
+      </div>
+      <div class="story-label">Grandfather</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(4)">
+      <div class="story-ring" style="--ring-a:#1C2C4E;--ring-b:#5A7AB5;">
+        <div class="story-inner">V</div>
+      </div>
+      <div class="story-label">Tutor</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(5)">
+      <div class="story-ring" style="--ring-a:#3a2840;--ring-b:#7A5B9E;">
+        <div class="story-inner">VI</div>
       </div>
       <div class="story-label">Diognetus</div>
     </div>
-    <div class="story-bubble" onclick="openReader(10)">
-      <div class="story-ring" style="--ring-a:#3a2840;--ring-b:#7A5B9E;">
-        <div class="story-inner">IV</div>
+    <div class="story-bubble" onclick="openReader(6)">
+      <div class="story-ring" style="--ring-a:#1a3a2a;--ring-b:#5B9E7A;">
+        <div class="story-inner">VII</div>
       </div>
       <div class="story-label">Rusticus</div>
     </div>
-    <div class="story-bubble" onclick="openReader(16)">
-      <div class="story-ring" style="--ring-a:#1a3a2a;--ring-b:#5B9E7A;">
-        <div class="story-inner">V</div>
+    <div class="story-bubble" onclick="openReader(7)">
+      <div class="story-ring" style="--ring-a:#3a3028;--ring-b:#9E8A5B;">
+        <div class="story-inner">VIII</div>
       </div>
       <div class="story-label">Apollonius</div>
     </div>
-    <div class="story-bubble" onclick="openReader(20)">
-      <div class="story-ring" style="--ring-a:#3a3028;--ring-b:#9E8A5B;">
-        <div class="story-inner">VI</div>
+    <div class="story-bubble" onclick="openReader(8)">
+      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#6B8A8E;">
+        <div class="story-inner">IX</div>
       </div>
       <div class="story-label">Sextus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(9)">
+      <div class="story-ring" style="--ring-a:#3a2a3a;--ring-b:#8A6B8E;">
+        <div class="story-inner">X</div>
+      </div>
+      <div class="story-label">Alexander</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(10)">
+      <div class="story-ring" style="--ring-a:#3a3a2a;--ring-b:#8E8A6B;">
+        <div class="story-inner">XI</div>
+      </div>
+      <div class="story-label">Fronto</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(11)">
+      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#6B7A8E;">
+        <div class="story-inner">XII</div>
+      </div>
+      <div class="story-label">Alexander</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(12)">
+      <div class="story-ring" style="--ring-a:#3a3a2a;--ring-b:#7A7A5B;">
+        <div class="story-inner">XIII</div>
+      </div>
+      <div class="story-label">Catulus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(13)">
+      <div class="story-ring" style="--ring-a:#2a3a2a;--ring-b:#5B7A5B;">
+        <div class="story-inner">XIV</div>
+      </div>
+      <div class="story-label">Severus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(14)">
+      <div class="story-ring" style="--ring-a:#3a2a2a;--ring-b:#7A5B5B;">
+        <div class="story-inner">XV</div>
+      </div>
+      <div class="story-label">Maximus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(15)">
+      <div class="story-ring" style="--ring-a:#3a2a3a;--ring-b:#8A5B7A;">
+        <div class="story-inner">XVI</div>
+      </div>
+      <div class="story-label">Father</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(16)">
+      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#5B7A8A;">
+        <div class="story-inner">XVII</div>
+      </div>
+      <div class="story-label">Gods</div>
     </div>
   </div>
 
   <div class="grid-section">
 
-    <!-- Panel I -->
+    <!-- Panel 1 -->
     <div class="panel" style="--panel-color:#5C2318;" onclick="openReader(0)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
@@ -697,199 +886,199 @@
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
         <div class="panel-title">Grandfather<br>Verus</div>
-        <div class="panel-count">4 sentences</div>
+        <div class="panel-count">4 verses</div>
       </div>
     </div>
 
-    <!-- Panel II -->
-    <div class="panel" style="--panel-color:#1E4030;" onclick="openReader(4)">
+    <!-- Panel 2 -->
+    <div class="panel" style="--panel-color:#1E4030;" onclick="openReader(1)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">II</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">The Circus<br>&amp; Labour</div>
-        <div class="panel-count">2 sentences</div>
+        <div class="panel-title">Natural<br>Father</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel III -->
-    <div class="panel" style="--panel-color:#131C36;" onclick="openReader(6)">
+    <!-- Panel 3 -->
+    <div class="panel" style="--panel-color:#131C36;" onclick="openReader(2)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">III</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Diognetus<br>&amp; Wonders</div>
-        <div class="panel-count">4 sentences</div>
+        <div class="panel-title">From My<br>Mother</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel IV -->
-    <div class="panel" style="--panel-color:#3a2840;" onclick="openReader(10)">
+    <!-- Panel 4 -->
+    <div class="panel" style="--panel-color:#3a2840;" onclick="openReader(3)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">IV</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Rusticus<br>&amp; Study</div>
-        <div class="panel-count">6 sentences</div>
+        <div class="panel-title">Great-<br>Grandfather</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel V -->
-    <div class="panel" style="--panel-color:#1a3a2a;" onclick="openReader(16)">
+    <!-- Panel 5 -->
+    <div class="panel" style="--panel-color:#1a3a2a;" onclick="openReader(4)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">V</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Apollonius<br>&amp; Virtue</div>
-        <div class="panel-count">4 sentences</div>
+        <div class="panel-title">From My<br>Tutor</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel VI -->
-    <div class="panel" style="--panel-color:#382618;" onclick="openReader(20)">
+    <!-- Panel 6 -->
+    <div class="panel" style="--panel-color:#382618;" onclick="openReader(5)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">VI</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Sextus<br>&amp; Nature</div>
-        <div class="panel-count">6 sentences</div>
+        <div class="panel-title">Diognetus<br>&amp; Truth</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel VII -->
-    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(26)">
+    <!-- Panel 7 -->
+    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(6)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">VII</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Alexander<br>Grammarian</div>
-        <div class="panel-count">1 sentence</div>
+        <div class="panel-title">From<br>Rusticus</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel VIII -->
-    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(27)">
+    <!-- Panel 8 -->
+    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(7)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">VIII</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Fronto<br>&amp; Tyranny</div>
-        <div class="panel-count">1 sentence</div>
+        <div class="panel-title">From<br>Apollonius</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel IX -->
-    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(28)">
+    <!-- Panel 9 -->
+    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(8)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">IX</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Alexander<br>Platonic</div>
-        <div class="panel-count">1 sentence</div>
+        <div class="panel-title">From<br>Sextus</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel X -->
-    <div class="panel" style="--panel-color:#2a1f1f;" onclick="openReader(29)">
+    <!-- Panel 10 -->
+    <div class="panel" style="--panel-color:#2a1f1f;" onclick="openReader(9)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">X</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Catulus<br>&amp; Friends</div>
-        <div class="panel-count">2 sentences</div>
+        <div class="panel-title">Alexander<br>Grammarian</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel XI -->
-    <div class="panel" style="--panel-color:#1f2a1f;" onclick="openReader(31)">
+    <!-- Panel 11 -->
+    <div class="panel" style="--panel-color:#1f2a1f;" onclick="openReader(10)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">XI</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Severus<br>&amp; Philosophy</div>
-        <div class="panel-count">4 sentences</div>
+        <div class="panel-title">From<br>Fronto</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel XII -->
-    <div class="panel" style="--panel-color:#2a2a1f;" onclick="openReader(35)">
+    <!-- Panel 12 -->
+    <div class="panel" style="--panel-color:#2a2a1f;" onclick="openReader(11)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">XII</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Claudius<br>Maximus</div>
-        <div class="panel-count">7 sentences</div>
+        <div class="panel-title">Alexander<br>Platonist</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel XIII -->
-    <div class="panel" style="--panel-color:#1f1f2a;" onclick="openReader(42)">
+    <!-- Panel 13 -->
+    <div class="panel" style="--panel-color:#1f1f2a;" onclick="openReader(12)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">XIII</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">My Father<br>&amp; Character</div>
-        <div class="panel-count">27 sentences</div>
+        <div class="panel-title">From<br>Catulus</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel XIV -->
-    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(69)">
+    <!-- Panel 14 -->
+    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(13)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">XIV</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">From The<br>Gods</div>
-        <div class="panel-count">27 sentences</div>
+        <div class="panel-title">From<br>Severus</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel XV -->
-    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(96)">
+    <!-- Panel 15 -->
+    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(14)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">XV</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">The Quadi<br>&amp; Kinship</div>
-        <div class="panel-count">7 sentences</div>
+        <div class="panel-title">From<br>Maximus</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel XVI -->
-    <div class="panel" style="--panel-color:#1a1f2a;" onclick="openReader(103)">
+    <!-- Panel 16 -->
+    <div class="panel" style="--panel-color:#1a1f2a;" onclick="openReader(15)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">XVI</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Flesh, Life<br>&amp; Reason</div>
-        <div class="panel-count">5 sentences</div>
+        <div class="panel-title">From My<br>Father</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
-    <!-- Panel XVII -->
-    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(108)">
+    <!-- Panel 17 -->
+    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(16)">
       <div class="panel-bg"></div>
       <div class="panel-texture"></div>
       <div class="panel-numeral">XVII</div>
       <div class="panel-content">
         <div class="panel-label">Meditation</div>
-        <div class="panel-title">Providence<br>&amp; Nature</div>
-        <div class="panel-count">7 sentences</div>
+        <div class="panel-title">From The<br>Gods</div>
+        <div class="panel-count">1 verse</div>
       </div>
     </div>
 
@@ -931,8 +1120,21 @@
   </div>
 
   <div class="sentence-stage" id="stage">
-    <div class="chapter-label" id="chapter-label">Book I · I</div>
-    <div class="sentence-text" id="sentence-text"></div>
+    <div class="chapter-label" id="chapter-label">Book I · 1</div>
+    
+    <div class="flip-card" id="flip-card" onclick="toggleFlip()">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">
+          <div class="sentence-text" id="sentence-text"></div>
+          <div class="flip-hint">tap to reveal notes</div>
+        </div>
+        <div class="flip-card-back">
+          <div style="font-family: 'Cormorant Garamond', serif; font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.75);" id="note-text"></div>
+          <div class="flip-hint">tap to return</div>
+        </div>
+      </div>
+    </div>
+    
     <div class="attribution">— Marcus Aurelius, Meditations</div>
   </div>
 
@@ -981,127 +1183,35 @@
 
 <script>
 const sentences = [
-  { text: "Of my grandfather Verus I have learned to be gentle and meek, and to refrain from all anger and passion.", chapter: "Book I · I", bg: "#1a0d0a" },
-  { text: "From the fame and memory of him that begot me I have learned both shamefastness and manlike behaviour.", chapter: "Book I · I", bg: "#1a0d0a" },
-  { text: "Of my mother I have learned to be religious, and bountiful; and to forbear, not only to do, but to intend any evil; to content myself with a spare diet, and to fly all such excess as is incidental to great wealth.", chapter: "Book I · I", bg: "#1a0d0a" },
-  { text: "Of my great-grandfather, both to frequent public schools and auditories, and to get me good and able teachers at home; and that I ought not to think much, if upon such occasions, I were at excessive charges.", chapter: "Book I · I", bg: "#1a0d0a" },
-  { text: "Of him that brought me up, not to be fondly addicted to either of the two great factions of the coursers in the circus, called Prasini, and Veneti: nor in the amphitheatre partially to favour any of the gladiators, or fencers, as either the Parmularii, or the Secutores.", chapter: "Book I · II", bg: "#0a1510" },
-  { text: "Moreover, to endure labour; nor to need many things; when I have anything to do, to do it myself rather than by others; not to meddle with many businesses; and not easily to admit of any slander.", chapter: "Book I · II", bg: "#0a1510" },
-  { text: "Of Diognetus, not to busy myself about vain things, and not easily to believe those things, which are commonly spoken, by such as take upon them to work wonders, and by sorcerers, or prestidigitators, and impostors; concerning the power of charms, and their driving out of demons, or evil spirits; and the like.", chapter: "Book I · III", bg: "#090d18" },
-  { text: "Not to keep quails for the game; nor to be mad after such things.", chapter: "Book I · III", bg: "#090d18" },
-  { text: "Not to be offended with other men's liberty of speech, and to apply myself unto philosophy.", chapter: "Book I · III", bg: "#090d18" },
-  { text: "Him also I must thank, that ever I heard first Bacchius, then Tandasis and Marcianus, and that I did write dialogues in my youth; and that I took liking to the philosophers' little couch and skins, and such other things, which by the Grecian discipline are proper to those who profess philosophy.", chapter: "Book I · III", bg: "#090d18" },
-  { text: "To Rusticus I am beholding, that I first entered into the conceit that my life wanted some redress and cure.", chapter: "Book I · IV", bg: "#1a1410" },
-  { text: "And then, that I did not fall into the ambition of ordinary sophists, either to write tracts concerning the common theorems, or to exhort men unto virtue and the study of philosophy by public orations; as also that I never by way of ostentation did affect to show myself an active able man, for any kind of bodily exercises.", chapter: "Book I · IV", bg: "#1a1410" },
-  { text: "And that I gave over the study of rhetoric and poetry, and of elegant neat language.", chapter: "Book I · IV", bg: "#1a1410" },
-  { text: "That I did not use to walk about the house in my long robe, nor to do any such things.", chapter: "Book I · IV", bg: "#1a1410" },
-  { text: "Moreover I learned of him to write letters without any affectation, or curiosity; such as that was, which by him was written to my mother from Sinuessa: and to be easy and ready to be reconciled, and well pleased again with them that had offended me, as soon as any of them would be content to seek unto me again.", chapter: "Book I · IV", bg: "#1a1410" },
-  { text: "To read with diligence; not to rest satisfied with a light and superficial knowledge, nor quickly to assent to things commonly spoken of: whom also I must thank that ever I lighted upon Epictetus his Hypomnemata, or moral commentaries and common-factions: which also he gave me of his own.", chapter: "Book I · IV", bg: "#1a1410" },
-  { text: "From Apollonius, true liberty, and unvariable steadfastness, and not to regard anything at all, though never so little, but right and reason: and always, whether in the sharpest pains, or after the loss of a child, or in long diseases, to be still the same man.", chapter: "Book I · V", bg: "#0d1a16" },
-  { text: "Who also was a present and visible example unto me, that it was possible for the same man to be both vehement and remiss: a man not subject to be vexed, and offended with the incapacity of his scholars and auditors in his lectures and expositions.", chapter: "Book I · V", bg: "#0d1a16" },
-  { text: "And a true pattern of a man who of all his good gifts and faculties, least esteemed in himself, that his excellent skill and ability to teach and persuade others the common theorems and maxims of the Stoic philosophy.", chapter: "Book I · V", bg: "#0d1a16" },
-  { text: "Of him also I learned how to receive favours and kindnesses from friends, so that I might not become obnoxious unto them, nor more yielding upon occasion, than in right I ought; and yet so that I should not pass them neither, as an unsensible and unthankful man.", chapter: "Book I · V", bg: "#0d1a16" },
-  { text: "Of Sextus, mildness and the pattern of a family governed with paternal affection; and a purpose to live according to nature: to be grave without affectation.", chapter: "Book I · VI", bg: "#141206" },
-  { text: "To observe carefully the several dispositions of my friends, not to be offended with idiots, nor unseasonably to set upon those that are carried with the vulgar opinions, with the theorems, and tenets of philosophers.", chapter: "Book I · VI", bg: "#141206" },
-  { text: "His conversation being an example how a man might accommodate himself to all men and companies; so that though his company were sweeter and more pleasing than any flatterer's cogging and fawning; yet was it at the same time most respected and reverenced.", chapter: "Book I · VI", bg: "#141206" },
-  { text: "Who also had a proper happiness and faculty, rationally and methodically to find out, and set in order all necessary determinations and instructions for a man's life.", chapter: "Book I · VI", bg: "#141206" },
-  { text: "A man without ever the least appearance of anger, or any other passion; able at the same time most exactly to observe the Stoic Apathia, or unpassionateness, and yet to be most tender-hearted.", chapter: "Book I · VI", bg: "#141206" },
-  { text: "Ever of good credit; and yet almost without any noise, or rumour: very learned, and yet making little show.", chapter: "Book I · VI", bg: "#141206" },
-  { text: "From Alexander the Grammarian, to be un-reprovable myself, and not reproachfully to reprehend any man for a barbarism, or a solecism, or any false pronunciation, but dextrously by way of answer, or testimony, or confirmation of the same matter to utter it as it should have been spoken.", chapter: "Book I · VII", bg: "#1a0f0a" },
-  { text: "Of Fronto, to how much envy and fraud and hypocrisy the state of a tyrannous king is subject unto, and how they who are commonly called εὐπατρίδαι, i.e. nobly born, are in some sort incapable, or void of natural affection.", chapter: "Book I · VIII", bg: "#0a1513" },
-  { text: "Of Alexander the Platonic, not often nor without great necessity to say, or to write to any man in a letter, 'I am not at leisure'; nor in this manner still to put off those duties, which we owe to our friends and acquaintances.", chapter: "Book I · IX", bg: "#180a15" },
-  { text: "Of Catulus, not to contemn any friend's expostulation, though unjust, but to strive to reduce him to his former disposition: freely and heartily to speak well of all my masters upon any occasion.", chapter: "Book I · X", bg: "#14120a" },
-  { text: "And to love my children with true affection.", chapter: "Book I · X", bg: "#14120a" },
-  { text: "From my brother Severus, to be kind and loving to all them of my house and family; by whom also I came to the knowledge of Thrasea and Helvidius, and Cato, and Dio, and Brutus.", chapter: "Book I · XI", bg: "#0a1410" },
-  { text: "He it was also that did put me in the first conceit and desire of an equal commonwealth, administered by justice and equality; and of a kingdom wherein should be regarded nothing more than the good and welfare of the subjects.", chapter: "Book I · XI", bg: "#0a1410" },
-  { text: "Of him also, to observe a constant tenor, not interrupted, with any other cares and distractions, in the study and esteem of philosophy: to be bountiful and liberal in the largest measure; always to hope the best; and to be confident that my friends love me.", chapter: "Book I · XI", bg: "#0a1410" },
-  { text: "In whom I moreover observed open dealing towards those whom he reproved at any time, and that his friends might without all doubt know what he would, or would not, so open and plain was he.", chapter: "Book I · XI", bg: "#0a1410" },
-  { text: "From Claudius Maximus, in all things to endeavour to have power of myself, and in nothing to be carried about; to be cheerful and courageous in all sudden chances and accidents, as in sicknesses.", chapter: "Book I · XII", bg: "#10140a" },
-  { text: "To love mildness, and moderation, and gravity: and to do my business, whatsoever it be, thoroughly, and without querulousness.", chapter: "Book I · XII", bg: "#10140a" },
-  { text: "Whatsoever he said, all men believed him that as he spake, so he thought, and whatsoever he did, that he did it with a good intent.", chapter: "Book I · XII", bg: "#10140a" },
-  { text: "His manner was, never to wonder at anything; never to be in haste, and yet never slow: nor to be perplexed, or dejected, or at any time unseemly, or excessively to laugh.", chapter: "Book I · XII", bg: "#10140a" },
-  { text: "Nor to be angry, or suspicious, but ever ready to do good, and to forgive, and to speak truth.", chapter: "Book I · XII", bg: "#10140a" },
-  { text: "And all this, as one that seemed rather of himself to have been straight and right, than ever to have been rectified or redressed; neither was there any man that ever thought himself undervalued by him, or that could find in his heart, to think himself a better man than he.", chapter: "Book I · XII", bg: "#10140a" },
-  { text: "He would also be very pleasant and gracious.", chapter: "Book I · XII", bg: "#10140a" },
-  { text: "In my father, I observed his meekness; his constancy without wavering in those things, which after a due examination and deliberation, he had determined.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "How free from all vanity he carried himself in matter of honour and dignity, as they are esteemed: his laboriousness and assiduity, his readiness to hear any man, that had aught to say tending to any common good.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "How generally and impartially he would give every man his due; his skill and knowledge, when rigour or extremity, or when remissness or moderation was in season; how he did abstain from all unchaste love of youths.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "His moderate condescending to other men's occasions as an ordinary man, neither absolutely requiring of his friends, that they should wait upon him at his ordinary meals, nor that they should of necessity accompany him in his journeys.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "And that whensoever any business upon some necessary occasions was to be put off and omitted before it could be ended, he was ever found when he went about it again, the same man that he was before.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "His accurate examination of things in consultations, and patient hearing of others. He would not hastily give over the search of the matter, as one easy to be satisfied with sudden notions and apprehensions.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "His care to preserve his friends; how neither at any time he would carry himself towards them with disdainful neglect, and grow weary of them; nor yet at any time be madly fond of them.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "His contented mind in all things, his cheerful countenance, his care to foresee things afar off, and to take order for the least, without any noise or clamour.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "Moreover how all acclamations and flattery were repressed by him: how carefully he observed all things necessary to the government, and kept an account of the common expenses, and how patiently he did abide that he was reprehended by some for this his strict and rigid kind of dealing.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "How he was neither a superstitious worshipper of the gods, nor an ambitious pleaser of men, or studious of popular applause; but sober in all things, and everywhere observant of that which was fitting; no affecter of novelties.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "In those things which conduced to his ease and convenience, plenty whereof his fortune did afford him, without pride and bragging, yet with all freedom and liberty.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "So that as he did freely enjoy them without any anxiety or affectation when they were present; so when absent, he found no want of them.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "Moreover, that he was never commended by any man, as either a learned acute man, or an obsequious officious man, or a fine orator; but as a ripe mature man, a perfect sound man; one that could not endure to be flattered; able to govern both himself and others.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "Moreover, how much he did honour all true philosophers, without upbraiding those that were not so; his sociableness, his gracious and delightful conversation, but never unto satiety.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "His care of his body within bounds and measure, not as one that desired to live long, or over-studious of neatness, and elegancy; and yet not as one that did not regard it.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "So that through his own care and providence, he seldom needed any inward physic, or outward applications.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "But especially how ingeniously he would yield to any that had obtained any peculiar faculty, as either eloquence, or the knowledge of the laws, or of ancient customs, or the like; and how he concurred with them, in his best care and endeavour that every one of them might in his kind be regarded and esteemed.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "And although he did all things carefully after the ancient customs of his forefathers, yet even of this was he not desirous that men should take notice, that he did imitate ancient customs.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "Again, how he was not easily moved and tossed up and down, but loved to be constant, both in the same places and businesses; and how after his great fits of headache he would return fresh and vigorous to his wonted affairs.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "Again, that secrets he neither had many, nor often, and such only as concerned public matters: his discretion and moderation, in exhibiting of the public sights and shows for the pleasure and pastime of the people; in public buildings and congiaries, and the like.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "In all these things, having a respect unto men only as men, and to the equity of the things themselves, and not unto the glory that might follow.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "Never wont to use the baths at unseasonable hours; no builder; never curious, or solicitous, either about his meat, or about the workmanship, or colour of his clothes, or about anything that belonged to external beauty.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "In all his conversation, far from all inhumanity, all boldness, and incivility, all greediness and impetuosity; never doing anything with such earnestness, and intention, that a man could say of him, that he did sweat about it.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "But contrariwise, all things distinctly, as at leisure; without trouble; orderly, soundly, and agreeably.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "A man might have applied that to him, which is recorded of Socrates, that he knew how to want, and to enjoy those things, in the want whereof, most men show themselves weak; and in the fruition, intemperate.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "But to hold out firm and constant, and to keep within the compass of true moderation and sobriety in either estate, is proper to a man, who hath a perfect and invincible soul; such as he showed himself in the sickness of Maximus.", chapter: "Book I · XIII", bg: "#1a140d" },
-  { text: "From the gods I received that I had good grandfathers, and parents, a good sister, good masters, good domestics, loving kinsmen, almost all that I have.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "And that I never through haste and rashness transgressed against any of them, notwithstanding that my disposition was such, as that such a thing might very well have been committed by me, but that it was the mercy of the gods, to prevent such a concurring of matters and occasions, as might make me to incur this blame.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I was not long brought up by the concubine of my father; that I preserved the flower of my youth.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I took not upon me to be a man before my time, but rather put it off longer than I needed.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I lived under the government of my lord and father, who would take away from me all pride and vainglory, and reduce me to that conceit that it was not impossible for a prince to live in the court without a troop of guards and followers, extraordinary apparel, such and such torches and statues, and other like particulars of state and magnificence.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "But that a man may reduce and contract himself almost to the state of a private man, and yet for all that not to become the more base and remiss in those public matters and affairs, wherein power and authority is requisite.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I have had such a brother, who by his own example might stir me up to think of myself; and by his respect and love, delight and please me.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I have got ingenuous children, and that they were not born distorted, nor with any other natural deformity.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I was no great proficient in the study of rhetoric and poetry, and of other faculties, which perchance I might have dwelt upon, if I had found myself to go on in them with success.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I did by times prefer those, by whom I was brought up, to such places and dignities, which they seemed unto me most to desire; and that I did not put them off with hope and expectation.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I ever knew Apollonius and Rusticus, and Maximus.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I have had occasion often and effectually to consider and meditate with myself, concerning that life which is according to nature, what the nature and manner of it is.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "So that as for the gods and such suggestions, helps and inspirations, as might be expected from them, nothing did hinder, but that I might have begun long before to live according to nature.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "Or that even now that I was not yet partaker and in present possession of that life, that I myself, in that I did not observe those inward motions and suggestions of the gods, was the only cause of it.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That my body in such a life, hath been able to hold out so long.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I never had to do with Benedicta and Theodotus, yea and afterwards when I fell into some fits of love, I was soon cured.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That having been often displeased with Rusticus, I never did him anything for which afterwards I had occasion to repent.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That it being so that my mother was to die young, yet she lived with me all her latter years.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That as often as I had a purpose to help and succour any that either were poor, or fallen into some present necessity, I never was answered by my officers that there was not ready money enough to do it.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "And that I myself never had occasion to require the like succour from any other.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I have such a wife, so obedient, so loving, so ingenuous.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That I had choice of fit and able men, to whom I might commit the bringing up of my children.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "That by dreams I have received help, as for other things, so in particular, how I might stay my casting of blood, and cure my dizziness.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "And when I did first apply myself to philosophy, that I did not fall into the hands of some sophists, or spent my time either in reading the manifold volumes of ordinary philosophers, nor in practising myself in the solution of arguments and fallacies.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "Nor dwelt upon the studies of the meteors, and other natural curiosities. All these things without the assistance of the gods, and fortune, could not have been.", chapter: "Book I · XIV", bg: "#0a1a0f" },
-  { text: "Betimes in the morning say to thyself, This day I shall have to do with an idle curious man, with an unthankful man, a railer, a crafty, false, or an envious man; an unsociable uncharitable man.", chapter: "Book I · XV", bg: "#1a0a0a" },
-  { text: "All these ill qualities have happened unto them, through ignorance of that which is truly good and truly bad.", chapter: "Book I · XV", bg: "#1a0a0a" },
-  { text: "But I that understand the nature of that which is good, that it only is to be desired, and of that which is bad, that it only is truly odious and shameful.", chapter: "Book I · XV", bg: "#1a0a0a" },
-  { text: "Who know moreover, that this transgressor, whosoever he be, is my kinsman, not by the same blood and seed, but by participation of the same reason, and of the same divine particle.", chapter: "Book I · XV", bg: "#1a0a0a" },
-  { text: "How can I either be hurt by any of those, since it is not in their power to make me incur anything that is truly reproachful?", chapter: "Book I · XV", bg: "#1a0a0a" },
-  { text: "Or angry, and ill affected towards him, who by nature is so near unto me? For we are all born to be fellow-workers, as the feet, the hands, and the eyelids; as the rows of the upper and under teeth.", chapter: "Book I · XV", bg: "#1a0a0a" },
-  { text: "For such therefore to be in opposition, is against nature; and what is it to chafe at, and to be averse from, but to be in opposition?", chapter: "Book I · XV", bg: "#1a0a0a" },
-  { text: "Whatsoever I am, is either flesh, or life, or that which we commonly call the mistress and overruling part of man; reason.", chapter: "Book I · XVI", bg: "#0d0d0d" },
-  { text: "Away with thy books, suffer not thy mind any more to be distracted, and carried to and fro; for it will not be; but as even now ready to die, think little of thy flesh: blood, bones, and a skin; a pretty piece of knit and twisted work, consisting of nerves, veins and arteries; think no more of it, than so.", chapter: "Book I · XVI", bg: "#0d0d0d" },
-  { text: "And as for thy life, consider what it is; a wind; not one constant wind neither, but every moment of an hour let out, and sucked in again.", chapter: "Book I · XVI", bg: "#0d0d0d" },
-  { text: "The third, is thy ruling part; and here consider: Thou art an old man; suffer not that excellent part to be brought in subjection, and to become slavish.", chapter: "Book I · XVI", bg: "#0d0d0d" },
-  { text: "Suffer it not to be drawn up and down with unreasonable and unsociable lusts and motions, as it were with wires and nerves; suffer it not any more, either to repine at anything now present, or to fear and fly anything to come, which the destiny hath appointed thee.", chapter: "Book I · XVI", bg: "#0d0d0d" },
-  { text: "Whatsoever proceeds from the gods immediately, that any man will grant totally depends from their divine providence.", chapter: "Book I · XVII", bg: "#0a0f1a" },
-  { text: "As for those things that are commonly said to happen by fortune, even those must be conceived to have dependence from nature, or from that first and general connection, and concatenation of all those things, which more apparently by the divine providence are administered and brought to pass.", chapter: "Book I · XVII", bg: "#0a0f1a" },
-  { text: "All things flow from thence: and whatsoever it is that is, is both necessary, and conducing to the whole, of which thou art part.", chapter: "Book I · XVII", bg: "#0a0f1a" },
-  { text: "And whatsoever it is that is requisite and necessary for the preservation of the general, must of necessity for every particular nature, be good and behoveful.", chapter: "Book I · XVII", bg: "#0a0f1a" },
-  { text: "And as for the whole, it is preserved, as by the perpetual mutation and conversion of the simple elements one into another, so also by the mutation, and alteration of things mixed and compounded.", chapter: "Book I · XVII", bg: "#0a0f1a" },
-  { text: "Let these things suffice thee; let them be always unto thee, as thy general rules and precepts.", chapter: "Book I · XVII", bg: "#0a0f1a" },
-  { text: "As for thy thirst after books, away with it with all speed, that thou die not murmuring and complaining, but truly meek and well satisfied, and from thy heart thankful unto the gods.", chapter: "Book I · XVII", bg: "#0a0f1a" },
+  { text: "From my grandfather Verus: decency and a mild temper.", chapter: "Book I · 1", bg: "#1a0d0a", note: "Marcus begins with his grandfather, Verus, emphasizing the foundational virtues of gentleness and emotional restraint that would define Stoic philosophy." },
+  { text: "From what they say and I remember of my natural father: integrity and manliness.", chapter: "Book I · 2", bg: "#1a0d0a", note: "The importance of integrity and true masculine virtue—not display or arrogance, but genuine character and moral strength." },
+  { text: "From my mother: piety, generosity, the avoidance of wrong-doing and even the thought of it; also simplicity of living, well clear of the habits of the rich.", chapter: "Book I · 3", bg: "#1a0d0a", note: "The teaching of piety, generosity, and asceticism. The idea of avoiding not just wrongdoing but even its temptation shows the depth of moral discipline." },
+  { text: "From my great-grandfather: not to have attended schools for the public; to have had good teachers at home, and to realize that this is the sort of thing on which one should spend lavishly.", chapter: "Book I · 4", bg: "#1a0d0a", note: "The value of private education and quality instruction—emphasizing that some things deserve unlimited investment." },
+  { text: "From my tutor: not to become a Green or Blue supporter at the races, or side with the Lights or Heavies in the amphitheatre; to tolerate pain and feel few needs; to work with my own hands and mind my own business; to be deaf to malicious gossip.", chapter: "Book I · 5", bg: "#0a1510", note: "A lesson against partisan passion and the distractions of popular entertainment. Focus on one's own work and indifference to slander." },
+  { text: "From Diognetus: to avoid empty enthusiasms; to disbelieve all that is talked by miracle-mongers and quacks about incantations, exorcism of demons, and the like; not to hold quail-fights or be excited by such sports; to tolerate plain speaking; to have an affinity for philosophy.", chapter: "Book I · 6", bg: "#0a1510", note: "The critical mind that rejects superstition and embraces reason. A foundation for philosophical investigation and intellectual humility." },
+  { text: "From Rusticus: to grasp the idea of wanting correction and treatment for my character; not to be diverted into a taste for rhetoric; to write letters in an unaffected style; to be readily recalled to conciliation with those who have given offence.", chapter: "Book I · 7", bg: "#090d18", note: "The willingness to be corrected and reformed. Authenticity over eloquence. Quick reconciliation and the rejection of pretense." },
+  { text: "From Apollonius: moral freedom, the certainty to ignore the dice of fortune, and have no other perspective, even for a moment, than that of reason alone; to be always the same man, unchanged in sudden pain, in the loss of a child, in lingering sickness.", chapter: "Book I · 8", bg: "#090d18", note: "The Stoic ideal of freedom through virtue alone, unchanging steadiness through reason, immune to fortune's reversals and life's tragedies." },
+  { text: "From Sextus: a kindly disposition, and the pattern of a household governed by the paterfamilias; the concept of life lived according to nature; an unaffected dignity; intuitive concern for his friends; an agreeable manner with all.", chapter: "Book I · 9", bg: "#090d18", note: "Natural living, genuine warmth without affectation, the balance between passion and freedom from passion, wearing learning lightly." },
+  { text: "From Alexander the grammarian: not to leap on mistakes, or captiously interrupt when anyone makes an error of vocabulary, syntax, or pronunciation, but neatly to introduce the correct form by way of answer, confirmation, or discussion.", chapter: "Book I · 10", bg: "#1a1410", note: "Gentle correction. The art of teaching without wounding pride, addressing the substance rather than the fault." },
+  { text: "From Fronto: to understand the effect of suspicion, caprice, and hypocrisy in the exercise of absolute rule; and that these people we call 'Patricians' are somewhat short of human affection.", chapter: "Book I · 11", bg: "#1a1410", note: "The corrupting nature of absolute power and the emptiness of status without genuine human connection." },
+  { text: "From Alexander the Platonist: rarely, and never without essential cause, to say or write to anyone that 'I am too busy'; nor to use similar excuses in constant avoidance of the proprieties inherent in our relations to our fellows.", chapter: "Book I · 12", bg: "#1a1410", note: "The importance of being present for others. Duty to friendship and community cannot be postponed by claims of necessity." },
+  { text: "From Catulus: not to spurn a friend's criticism, even if it may be an unreasonable complaint, but to try to restore his usual feelings; to speak of one's teachers with wholehearted gratitude; and a genuine love for children.", chapter: "Book I · 13", bg: "#1a1410", note: "Receptiveness to criticism, gratitude toward teachers, and the cultivation of affection toward the young." },
+  { text: "From Severus: love of family, love of truth, love of justice; to have conceived the idea of a balanced constitution, a commonwealth based on equality and freedom of speech, and of a monarchy which values above all the liberty of the subject.", chapter: "Book I · 14", bg: "#1a1410", note: "The vision of a just state. Equality, free speech, and the primary concern for subjects' freedom rather than the ruler's power." },
+  { text: "From Maximus: self-mastery, immune to any passing whim; good cheer in all circumstances, including illness; a nice balance of character, both gentle and dignified; the trust he inspired in everyone that he meant what he said and was well-intentioned in all that he did.", chapter: "Book I · 15", bg: "#1a1410", note: "Unwavering integrity. The kind of character that needs no explanation because deeds and words align perfectly." },
+  { text: "From my adoptive father: gentleness, and an immovable adherence to decisions made after full consideration; no vain taste for so-called honours; stamina and perseverance; a ready ear for anyone with any proposal for the common good; to reward impartially, giving everyone their due.", chapter: "Book I · 16", bg: "#1a140d", note: "True leadership: steady judgment, immunity to flattery, tireless dedication to the common good, and perfect justice in reward." },
+  { text: "From the gods: to have had good grandparents, good parents, a good sister, good teachers, good family, relatives, and friends—almost everything; and that I did not blunder into offending any of them; that my body has held out so far in a life such as mine.", chapter: "Book I · 17", bg: "#0a1a0f", note: "Gratitude. Recognition of Fortune's blessing in having been surrounded by virtue, and the grace to avoid ruin despite one's nature." },
 ];
 
 let current = 0;
 let isTransitioning = false;
 let hintShown = false;
 let favourites = [];
+let isFlipped = false;
 
 const readerEl = document.getElementById('reader');
+const flipCardEl = document.getElementById('flip-card');
 const sentenceEl = document.getElementById('sentence-text');
+const noteEl = document.getElementById('note-text');
 const counterEl = document.getElementById('counter');
 const progressEl = document.getElementById('progress');
 const chapterEl = document.getElementById('chapter-label');
@@ -1112,6 +1222,16 @@ const homeEl = document.getElementById('home');
 const heartBtn = document.getElementById('heart-btn');
 const favouritesEl = document.getElementById('favourites');
 const favListEl = document.getElementById('fav-list');
+
+function toggleFlip() {
+  flipCardEl.classList.toggle('flipped');
+  isFlipped = flipCardEl.classList.contains('flipped');
+}
+
+function resetFlip() {
+  flipCardEl.classList.remove('flipped');
+  isFlipped = false;
+}
 
 // Load favourites from localStorage
 function loadFavourites() {
@@ -1227,6 +1347,7 @@ function renderSentence(animate) {
   progressEl.style.width = pct + '%';
   chapterEl.textContent = s.chapter;
   sentenceEl.textContent = s.text;
+  noteEl.textContent = s.note || 'No additional notes for this passage.';
 
   btnUp.classList.toggle('disabled', current === 0);
   btnDown.classList.toggle('disabled', current === sentences.length - 1);
@@ -1237,6 +1358,7 @@ function renderSentence(animate) {
   }
   
   updateHeartButton();
+  resetFlip();
 }
 
 function navigate(dir) {
@@ -1245,6 +1367,7 @@ function navigate(dir) {
   if (next < 0 || next >= sentences.length) return;
 
   isTransitioning = true;
+  resetFlip();
 
   sentenceEl.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
   sentenceEl.style.opacity = '0';
@@ -1256,6 +1379,7 @@ function navigate(dir) {
     readerEl.style.background = s.bg;
 
     sentenceEl.textContent = s.text;
+    noteEl.textContent = s.note || 'No additional notes for this passage.';
     chapterEl.textContent = s.chapter;
     sentenceEl.style.transition = 'none';
     sentenceEl.style.transform = dir > 0 ? 'translateY(30px)' : 'translateY(-30px)';
