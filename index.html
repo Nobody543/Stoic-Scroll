@@ -5,759 +5,178 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Stoic Scroll</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500&family=Cormorant:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
     --bg: #0c0c0c;
-    --surface: #161616;
     --border: rgba(255,255,255,0.08);
     --text-dim: rgba(255,255,255,0.35);
     --text-mid: rgba(255,255,255,0.6);
     --text: rgba(255,255,255,0.92);
   }
-
   html, body {
-    height: 100%;
-    background: var(--bg);
-    color: var(--text);
+    height: 100%; background: var(--bg); color: var(--text);
     font-family: 'Cormorant Garamond', Georgia, serif;
-    overflow: hidden;
-    overscroll-behavior: none;
+    overflow: hidden; overscroll-behavior: none;
   }
+  .screen { position: fixed; inset: 0; transition: opacity 0.4s ease, transform 0.4s ease; }
+  .screen.hidden { opacity: 0; pointer-events: none; }
 
-  /* ─── SCREENS ─────────────────────────── */
-  .screen {
-    position: fixed; inset: 0;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-  }
-  .screen.hidden {
-    opacity: 0; pointer-events: none;
-  }
-
-  /* ─── HOME ────────────────────────────── */
-  #home {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
+  /* ─── HOME ─────────────────────────── */
+  #home { display: flex; flex-direction: column; height: 100%; overflow-y: auto; overflow-x: hidden; }
 
   .app-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 20px 14px;
-    border-bottom: 0.5px solid var(--border);
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px 14px; border-bottom: 0.5px solid var(--border); flex-shrink: 0;
   }
-
-  .app-logo {
-    font-family: 'Cinzel', serif;
-    font-size: 18px;
-    font-weight: 400;
-    letter-spacing: 0.12em;
-    color: var(--text);
-  }
-
-  .app-logo span {
-    color: var(--text-dim);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    margin-left: 6px;
-  }
-
-  .header-icon {
-    width: 28px; height: 28px;
-    border: 0.5px solid var(--border);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-  }
-
+  .app-logo { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 400; letter-spacing: 0.12em; }
+  .app-logo span { color: var(--text-dim); font-size: 12px; letter-spacing: 0.08em; font-family: 'Cormorant Garamond', serif; font-style: italic; margin-left: 6px; }
+  .header-icon { width: 28px; height: 28px; border: 0.5px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .header-icon svg { width: 14px; height: 14px; stroke: var(--text-mid); fill: none; }
 
-  /* Stories row */
-  .stories-row {
-    display: flex;
-    gap: 14px;
-    padding: 16px 20px;
-    overflow-x: auto;
-    flex-shrink: 0;
-    scrollbar-width: none;
-  }
+  .stories-row { display: flex; gap: 14px; padding: 16px 20px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
   .stories-row::-webkit-scrollbar { display: none; }
+  .story-bubble { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0; }
+  .story-ring { width: 56px; height: 56px; border-radius: 50%; padding: 2.5px; background: conic-gradient(from 180deg, var(--ring-a), var(--ring-b), var(--ring-a)); }
+  .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-size: 13px; color: var(--text); }
+  .story-label { font-size: 10px; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; max-width: 58px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .story-bubble {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .story-ring {
-    width: 56px; height: 56px;
-    border-radius: 50%;
-    padding: 2.5px;
-    background: conic-gradient(from 180deg, var(--ring-a), var(--ring-b), var(--ring-a));
-  }
-
-  .story-inner {
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    background: var(--bg);
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Cinzel', serif;
-    font-size: 16px;
-    color: var(--text);
-  }
-
-  .story-label {
-    font-size: 10px;
-    color: var(--text-dim);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    max-width: 58px;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Grid */
-  .grid-section {
-    flex: 1;
-    padding: 4px 4px 80px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-  }
-
-  .panel {
-    aspect-ratio: 3/4;
-    border-radius: 2px;
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.2s ease, filter 0.2s ease;
-  }
-
+  .grid-section { flex: 1; padding: 4px 4px 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .panel { aspect-ratio: 3/4; border-radius: 2px; position: relative; overflow: hidden; cursor: pointer; transition: transform 0.2s ease; }
   .panel:active { transform: scale(0.97); }
-  .panel.locked { cursor: default; }
+  .panel-bg { position: absolute; inset: 0; background: var(--panel-color); }
+  .panel-texture { position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 80%, rgba(255,255,255,0.04) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(0,0,0,0.3) 0%, transparent 50%); }
+  .panel-content { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 14px; }
+  .panel-numeral { position: absolute; top: 12px; right: 14px; font-family: 'Cinzel', serif; font-size: 44px; font-weight: 400; color: rgba(255,255,255,0.12); line-height: 1; user-select: none; }
+  .panel-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 13px; color: rgba(255,255,255,0.55); letter-spacing: 0.04em; margin-bottom: 4px; }
+  .panel-title { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 400; color: rgba(255,255,255,0.88); letter-spacing: 0.06em; line-height: 1.3; }
+  .panel-count { margin-top: 8px; font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; text-transform: uppercase; }
 
-  .panel-bg {
-    position: absolute; inset: 0;
-    background: var(--panel-color);
-  }
-
-  .panel-texture {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse at 20% 80%, rgba(255,255,255,0.04) 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 20%, rgba(0,0,0,0.3) 0%, transparent 50%);
-  }
-
-  .panel-content {
-    position: absolute; inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 16px 14px;
-  }
-
-  .panel-numeral {
-    position: absolute;
-    top: 12px; right: 14px;
-    font-family: 'Cinzel', serif;
-    font-size: 48px;
-    font-weight: 400;
-    color: rgba(255,255,255,0.12);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    user-select: none;
-  }
-
-  .panel-label {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 13px;
-    color: rgba(255,255,255,0.55);
-    letter-spacing: 0.04em;
-    margin-bottom: 4px;
-  }
-
-  .panel-title {
-    font-family: 'Cinzel', serif;
-    font-size: 14px;
-    font-weight: 400;
-    color: rgba(255,255,255,0.88);
-    letter-spacing: 0.06em;
-    line-height: 1.3;
-  }
-
-  .panel-count {
-    margin-top: 8px;
-    font-size: 11px;
-    color: rgba(255,255,255,0.35);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .lock-overlay {
-    position: absolute; inset: 0;
-    background: rgba(0,0,0,0.55);
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  .lock-icon {
-    opacity: 0.3;
-  }
-
-  .lock-icon svg { width: 20px; height: 20px; stroke: white; fill: none; }
-
-  /* Bottom nav */
-  .bottom-nav {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    height: 60px;
-    background: linear-gradient(to top, rgba(12,12,12,1) 60%, rgba(12,12,12,0));
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    padding-bottom: 8px;
-  }
-
-  .nav-item {
-    display: flex; align-items: center; justify-content: center;
-    width: 40px; height: 40px;
-    opacity: 0.35;
-    cursor: pointer;
-  }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to top, rgba(12,12,12,1) 60%, rgba(12,12,12,0)); display: flex; align-items: center; justify-content: space-around; padding-bottom: 8px; }
+  .nav-item { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; opacity: 0.35; cursor: pointer; }
   .nav-item.active { opacity: 0.9; }
   .nav-item svg { width: 22px; height: 22px; stroke: white; fill: none; stroke-width: 1.5; }
 
-  /* ─── READER ──────────────────────────── */
-  #reader {
-    background: var(--reader-bg, #1a1a1a);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    transition: background 0.6s ease;
-    transform: translateY(0);
-  }
+  /* ─── READER ────────────────────────── */
+  #reader { background: var(--reader-bg, #1a1a1a); display: flex; flex-direction: column; height: 100%; transition: background 0.5s ease; }
+  #reader.hidden { transform: translateY(100%); opacity: 1; }
 
-  #reader.hidden {
-    transform: translateY(100%);
-    opacity: 1;
-  }
-
-  .reader-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px 12px;
-    flex-shrink: 0;
-    position: relative;
-    z-index: 2;
-  }
-
-  .back-btn {
-    display: flex; align-items: center; gap: 6px;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 14px;
-    color: rgba(255,255,255,0.5);
-    cursor: pointer;
-    letter-spacing: 0.04em;
-    padding: 6px 0;
-    transition: color 0.2s;
-  }
+  .reader-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; flex-shrink: 0; }
+  .back-btn { display: flex; align-items: center; gap: 6px; font-family: 'Cormorant Garamond', serif; font-size: 14px; color: rgba(255,255,255,0.5); cursor: pointer; letter-spacing: 0.04em; padding: 6px 0; transition: color 0.2s; }
   .back-btn:hover { color: rgba(255,255,255,0.8); }
   .back-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+  .sentence-counter { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; color: rgba(255,255,255,0.3); }
+  .heart-btn { width: 40px; height: 40px; border: 0.5px solid rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; background: transparent; }
+  .heart-btn:hover { background: rgba(255,255,255,0.08); }
+  .heart-btn svg { width: 18px; height: 18px; stroke: rgba(255,255,255,0.5); fill: none; transition: all 0.3s; }
+  .heart-btn.liked svg { fill: #E74C3C; stroke: #E74C3C; }
 
-  .sentence-counter {
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    color: rgba(255,255,255,0.3);
-  }
+  .progress-bar-wrap { height: 1px; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+  .progress-bar-fill { height: 100%; background: rgba(255,255,255,0.35); transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
 
-  /* Progress bar */
-  .progress-bar-wrap {
-    height: 1px;
-    background: rgba(255,255,255,0.08);
-    flex-shrink: 0;
-    position: relative;
-  }
+  .sentence-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 28px 8px; gap: 18px; overflow: hidden; }
 
-  .progress-bar-fill {
-    height: 100%;
-    background: rgba(255,255,255,0.35);
-    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
-  }
+  .chapter-label { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.2em; color: rgba(255,255,255,0.2); text-transform: uppercase; flex-shrink: 0; }
 
-  /* Sentence stage */
-  .sentence-stage {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 32px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  /* Flip Card */
-  .flip-card {
-    width: 100%;
-    max-width: 520px;
-    height: 280px;
-    perspective: 1000px;
-    cursor: pointer;
-  }
-
-  .flip-card-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-    transition: transform 0.6s;
-    transform-style: preserve-3d;
-  }
-
-  .flip-card.flipped .flip-card-inner {
-    transform: rotateY(180deg);
-  }
+  /* ─── FLIP CARD (fixed – no backface issues) ─── */
+  .flip-card { width: 100%; max-width: 520px; position: relative; height: 260px; cursor: pointer; }
 
   .flip-card-front, .flip-card-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 26px 28px 32px;
     border: 0.5px solid rgba(255,255,255,0.12);
     border-radius: 4px;
   }
 
+  /* Front: visible by default, folds away on flip */
   .flip-card-front {
     background: rgba(0,0,0,0.3);
-    color: var(--text);
+    transition: transform 0.25s ease, opacity 0.2s ease;
+    transform-origin: center;
+  }
+  .flip-card.flipped .flip-card-front {
+    transform: rotateY(90deg);
+    opacity: 0;
+    pointer-events: none;
   }
 
+  /* Back: hidden by default (folded), unfolds on flip */
   .flip-card-back {
-    background: rgba(255,255,255,0.08);
-    color: rgba(255,255,255,0.8);
-    transform: rotateY(180deg);
+    background: rgba(255,255,255,0.07);
+    transform: rotateY(-90deg);
+    opacity: 0;
+    transform-origin: center;
+    transition: transform 0.25s ease 0.22s, opacity 0.15s ease 0.22s;
+    pointer-events: none;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow-y: auto;
+    gap: 12px;
+  }
+  .flip-card.flipped .flip-card-back {
+    transform: rotateY(0deg);
+    opacity: 1;
+    pointer-events: auto;
   }
 
-  .flip-hint {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    font-size: 10px;
-    color: rgba(255,255,255,0.2);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .chapter-label {
-    font-family: 'Cinzel', serif;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: rgba(255,255,255,0.2);
-    text-transform: uppercase;
-    margin-bottom: 28px;
-    transition: opacity 0.4s;
-  }
+  .flip-hint { position: absolute; bottom: 10px; right: 14px; font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 0.06em; text-transform: uppercase; font-family: 'Cinzel', serif; pointer-events: none; }
 
   .sentence-text {
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(20px, 4.5vw, 28px);
-    font-weight: 300;
-    line-height: 1.7;
+    font-size: clamp(18px, 4vw, 24px);
+    font-weight: 300; line-height: 1.75;
     color: rgba(255,255,255,0.88);
-    text-align: center;
-    max-width: 520px;
+    text-align: center; width: 100%;
     transition: opacity 0.35s ease, transform 0.35s ease;
   }
 
-  .sentence-text.italic-lead::first-letter {
-    font-size: 1.2em;
-    font-style: italic;
-  }
+  .notes-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.14em; color: rgba(255,255,255,0.35); text-transform: uppercase; flex-shrink: 0; }
+  #note-text { font-family: 'Cormorant Garamond', serif; font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.78); text-align: left; width: 100%; }
 
-  .attribution {
-    margin-top: 32px;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 13px;
-    color: rgba(255,255,255,0.2);
-    letter-spacing: 0.06em;
-    transition: opacity 0.4s;
-  }
+  .attribution { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 13px; color: rgba(255,255,255,0.2); letter-spacing: 0.06em; flex-shrink: 0; }
 
-  .sentence-text.exit-up {
-    opacity: 0; transform: translateY(-40px);
-  }
-  .sentence-text.exit-down {
-    opacity: 0; transform: translateY(40px);
-  }
-  .sentence-text.enter {
-    opacity: 0; transform: translateY(0);
-  }
-
-  /* Nav arrows */
-  .nav-arrows {
-    display: flex;
-    justify-content: center;
-    gap: 32px;
-    padding: 20px 20px 32px;
-    flex-shrink: 0;
-  }
-
-  .arrow-btn {
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    border: 0.5px solid rgba(255,255,255,0.12);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, opacity 0.2s;
-    opacity: 0.5;
-  }
-
+  .nav-arrows { display: flex; justify-content: center; gap: 32px; padding: 16px 20px 24px; flex-shrink: 0; }
+  .arrow-btn { width: 44px; height: 44px; border-radius: 50%; border: 0.5px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; opacity: 0.5; }
   .arrow-btn:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.25); opacity: 1; }
   .arrow-btn.disabled { opacity: 0.15; pointer-events: none; }
   .arrow-btn svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 1.5; }
 
-  .scroll-hint {
-    text-align: center;
-    padding-bottom: 20px;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.18);
-    text-transform: uppercase;
-    font-family: 'Cinzel', serif;
-  }
+  .scroll-hint { text-align: center; padding-bottom: 8px; font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.18); text-transform: uppercase; font-family: 'Cinzel', serif; flex-shrink: 0; transition: opacity 0.4s; }
 
-  /* Favourites button */
-  .heart-btn {
-    position: absolute;
-    top: 16px; right: 20px;
-    width: 40px; height: 40px;
-    border: 0.5px solid rgba(255,255,255,0.15);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    background: transparent;
-  }
+  /* ─── FAVOURITES ─────────────────────── */
+  #favourites { display: flex; flex-direction: column; height: 100%; overflow-y: auto; }
+  .fav-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 0.5px solid var(--border); flex-shrink: 0; }
+  .fav-title { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 400; letter-spacing: 0.12em; }
+  .fav-list { flex: 1; padding: 20px 0; }
+  .fav-item { padding: 20px; border-bottom: 0.5px solid var(--border); cursor: pointer; transition: background 0.2s; }
+  .fav-item:hover { background: rgba(255,255,255,0.03); }
+  .fav-chapter { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.12em; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 8px; }
+  .fav-text { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 300; line-height: 1.6; color: rgba(255,255,255,0.8); margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .fav-delete { display: inline-block; padding: 4px 8px; border: 0.5px solid rgba(255,255,255,0.2); border-radius: 2px; font-size: 11px; color: rgba(255,255,255,0.4); cursor: pointer; letter-spacing: 0.06em; transition: all 0.2s; }
+  .fav-delete:hover { color: #E74C3C; border-color: #E74C3C; }
+  .fav-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: rgba(255,255,255,0.25); text-align: center; padding: 40px 20px; }
+  .fav-empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .fav-empty-text { font-family: 'Cormorant Garamond', serif; font-size: 16px; letter-spacing: 0.04em; }
 
-  .heart-btn:hover {
-    background: rgba(255,255,255,0.08);
-    border-color: rgba(255,255,255,0.3);
-  }
-
-  .heart-btn svg {
-    width: 18px; height: 18px;
-    stroke: rgba(255,255,255,0.5);
-    fill: none;
-    transition: all 0.3s ease;
-  }
-
-  .heart-btn.liked svg {
-    fill: #E74C3C;
-    stroke: #E74C3C;
-  }
-
-  /* Favourites screen */
-  #favourites {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow-y: auto;
-  }
-
-  .fav-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 20px 14px;
-    border-bottom: 0.5px solid var(--border);
-    flex-shrink: 0;
-  }
-
-  .fav-title {
-    font-family: 'Cinzel', serif;
-    font-size: 18px;
-    font-weight: 400;
-    letter-spacing: 0.12em;
-    color: var(--text);
-  }
-
-  .fav-list {
-    flex: 1;
-    padding: 20px 0;
-  }
-
-  .fav-item {
-    padding: 20px 20px;
-    border-bottom: 0.5px solid var(--border);
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  .fav-item:hover {
-    background: rgba(255,255,255,0.03);
-  }
-
-  .fav-chapter {
-    font-family: 'Cinzel', serif;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: rgba(255,255,255,0.3);
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .fav-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    font-weight: 300;
-    line-height: 1.6;
-    color: rgba(255,255,255,0.8);
-    margin-bottom: 12px;
-  }
-
-  .fav-delete {
-    display: inline-block;
-    padding: 4px 8px;
-    border: 0.5px solid rgba(255,255,255,0.2);
-    border-radius: 2px;
-    font-size: 11px;
-    color: rgba(255,255,255,0.4);
-    cursor: pointer;
-    letter-spacing: 0.06em;
-    transition: all 0.2s;
-  }
-
-  .fav-delete:hover {
-    color: #E74C3C;
-    border-color: #E74C3C;
-  }
-
-  .fav-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: rgba(255,255,255,0.25);
-    text-align: center;
-    padding: 40px 20px;
-  }
-
-  .fav-empty-icon {
-    font-size: 48px;
-    margin-bottom: 16px;
-  }
-
-  .fav-empty-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    letter-spacing: 0.04em;
-  }
-
-  /* Search screen */
-  #search {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background: var(--bg);
-  }
-
-  .search-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 20px;
-    border-bottom: 0.5px solid var(--border);
-    flex-shrink: 0;
-  }
-
-  .search-input {
-    flex: 1;
-    background: rgba(255,255,255,0.08);
-    border: 0.5px solid rgba(255,255,255,0.15);
-    border-radius: 20px;
-    padding: 10px 16px;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 14px;
-    color: var(--text);
-    outline: none;
-    transition: all 0.2s;
-  }
-
-  .search-input::placeholder {
-    color: rgba(255,255,255,0.25);
-  }
-
-  .search-input:focus {
-    background: rgba(255,255,255,0.12);
-    border-color: rgba(255,255,255,0.3);
-  }
-
-  .search-close {
-    width: 28px; height: 28px;
-    border: none;
-    background: none;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    color: rgba(255,255,255,0.5);
-    transition: color 0.2s;
-  }
-
-  .search-close:hover {
-    color: rgba(255,255,255,0.8);
-  }
-
-  .search-close svg {
-    width: 16px; height: 16px;
-    stroke: currentColor;
-    fill: none;
-  }
-
-  .search-results {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px 0;
-  }
-
-  .search-result-item {
-    padding: 16px 20px;
-    border-bottom: 0.5px solid var(--border);
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  .search-result-item:hover {
-    background: rgba(255,255,255,0.04);
-  }
-
-  .search-result-chapter {
-    font-family: 'Cinzel', serif;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: rgba(255,255,255,0.3);
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-
-  .search-result-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 15px;
-    font-weight: 300;
-    line-height: 1.5;
-    color: rgba(255,255,255,0.75);
-  }
-
-  .search-result-text mark {
-    background: rgba(255,200,87,0.25);
-    color: #FFC857;
-    font-weight: 400;
-  }
-
-  .search-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: rgba(255,255,255,0.25);
-    text-align: center;
-    padding: 40px 20px;
-  }
-
-  .search-empty-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    letter-spacing: 0.04em;
-  }
-
-  /* Flip card animation */
-  .sentence-card {
-    perspective: 1000px;
-    position: relative;
-    width: 100%;
-    height: 100%;
-  }
-
-  .sentence-card-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transition: transform 0.6s;
-    transform-style: preserve-3d;
-    cursor: pointer;
-  }
-
-  .sentence-card-inner.flipped {
-    transform: rotateY(180deg);
-  }
-
-  .sentence-card-front, .sentence-card-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 32px;
-  }
-
-  .sentence-card-back {
-    transform: rotateY(180deg);
-    background: rgba(0,0,0,0.3);
-    overflow-y: auto;
-  }
-
-  .notes-content {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 14px;
-    line-height: 1.7;
-    color: rgba(255,255,255,0.8);
-    text-align: left;
-    max-width: 500px;
-  }
-
-  .notes-title {
-    font-family: 'Cinzel', serif;
-    font-size: 13px;
-    letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.4);
-    text-transform: uppercase;
-    margin-bottom: 16px;
-  }
-
-  .flip-hint {
-    position: absolute;
-    bottom: 20px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: rgba(255,255,255,0.2);
-    text-transform: uppercase;
-  }
+  /* ─── SEARCH ─────────────────────────── */
+  #search { display: flex; flex-direction: column; height: 100%; background: var(--bg); }
+  .search-header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 0.5px solid var(--border); flex-shrink: 0; }
+  .search-input { flex: 1; background: rgba(255,255,255,0.08); border: 0.5px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 10px 16px; font-family: 'Cormorant Garamond', serif; font-size: 14px; color: var(--text); outline: none; transition: all 0.2s; }
+  .search-input::placeholder { color: rgba(255,255,255,0.25); }
+  .search-input:focus { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
+  .search-close { width: 28px; height: 28px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.5); transition: color 0.2s; }
+  .search-close:hover { color: rgba(255,255,255,0.8); }
+  .search-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+  .search-results { flex: 1; overflow-y: auto; padding: 16px 0; }
+  .search-result-item { padding: 16px 20px; border-bottom: 0.5px solid var(--border); cursor: pointer; transition: background 0.2s; }
+  .search-result-item:hover { background: rgba(255,255,255,0.04); }
+  .search-result-chapter { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.12em; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 6px; }
+  .search-result-text { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 300; line-height: 1.5; color: rgba(255,255,255,0.75); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .search-result-text mark { background: rgba(255,200,87,0.25); color: #FFC857; font-weight: 400; }
+  .search-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: rgba(255,255,255,0.25); text-align: center; padding: 40px 20px; }
+  .search-empty-text { font-family: 'Cormorant Garamond', serif; font-size: 16px; letter-spacing: 0.04em; }
 </style>
 </head>
 <body>
@@ -771,332 +190,155 @@
     </div>
   </div>
 
+  <!-- Stories — each opens at the FIRST slide of that meditation -->
   <div class="stories-row">
     <div class="story-bubble" onclick="openReader(0)">
-      <div class="story-ring" style="--ring-a:#7D3C28;--ring-b:#D4856A;">
-        <div class="story-inner">I</div>
-      </div>
+      <div class="story-ring" style="--ring-a:#7D3C28;--ring-b:#D4856A;"><div class="story-inner">I</div></div>
       <div class="story-label">Verus</div>
     </div>
     <div class="story-bubble" onclick="openReader(1)">
-      <div class="story-ring" style="--ring-a:#6B4A3A;--ring-b:#C68A75;">
-        <div class="story-inner">II</div>
-      </div>
+      <div class="story-ring" style="--ring-a:#6B4A3A;--ring-b:#C68A75;"><div class="story-inner">II</div></div>
       <div class="story-label">Father</div>
     </div>
     <div class="story-bubble" onclick="openReader(2)">
-      <div class="story-ring" style="--ring-a:#2D5A3D;--ring-b:#6BAA88;">
-        <div class="story-inner">III</div>
-      </div>
+      <div class="story-ring" style="--ring-a:#2D5A3D;--ring-b:#6BAA88;"><div class="story-inner">III</div></div>
       <div class="story-label">Mother</div>
     </div>
     <div class="story-bubble" onclick="openReader(3)">
-      <div class="story-ring" style="--ring-a:#3A4F5A;--ring-b:#7B9BAA;">
-        <div class="story-inner">IV</div>
-      </div>
+      <div class="story-ring" style="--ring-a:#3A4F5A;--ring-b:#7B9BAA;"><div class="story-inner">IV</div></div>
       <div class="story-label">Grandfather</div>
     </div>
     <div class="story-bubble" onclick="openReader(4)">
-      <div class="story-ring" style="--ring-a:#1C2C4E;--ring-b:#5A7AB5;">
-        <div class="story-inner">V</div>
-      </div>
+      <div class="story-ring" style="--ring-a:#1C2C4E;--ring-b:#5A7AB5;"><div class="story-inner">V</div></div>
       <div class="story-label">Tutor</div>
     </div>
     <div class="story-bubble" onclick="openReader(5)">
-      <div class="story-ring" style="--ring-a:#3a2840;--ring-b:#7A5B9E;">
-        <div class="story-inner">VI</div>
-      </div>
+      <div class="story-ring" style="--ring-a:#3a2840;--ring-b:#7A5B9E;"><div class="story-inner">VI</div></div>
       <div class="story-label">Diognetus</div>
     </div>
-    <div class="story-bubble" onclick="openReader(6)">
-      <div class="story-ring" style="--ring-a:#1a3a2a;--ring-b:#5B9E7A;">
-        <div class="story-inner">VII</div>
-      </div>
+    <div class="story-bubble" onclick="openReader(7)">
+      <div class="story-ring" style="--ring-a:#1a3a2a;--ring-b:#5B9E7A;"><div class="story-inner">VII</div></div>
       <div class="story-label">Rusticus</div>
     </div>
-    <div class="story-bubble" onclick="openReader(7)">
-      <div class="story-ring" style="--ring-a:#3a3028;--ring-b:#9E8A5B;">
-        <div class="story-inner">VIII</div>
-      </div>
+    <div class="story-bubble" onclick="openReader(10)">
+      <div class="story-ring" style="--ring-a:#3a3028;--ring-b:#9E8A5B;"><div class="story-inner">VIII</div></div>
       <div class="story-label">Apollonius</div>
     </div>
-    <div class="story-bubble" onclick="openReader(8)">
-      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#6B8A8E;">
-        <div class="story-inner">IX</div>
-      </div>
+    <div class="story-bubble" onclick="openReader(12)">
+      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#6B8A8E;"><div class="story-inner">IX</div></div>
       <div class="story-label">Sextus</div>
     </div>
-    <div class="story-bubble" onclick="openReader(9)">
-      <div class="story-ring" style="--ring-a:#3a2a3a;--ring-b:#8A6B8E;">
-        <div class="story-inner">X</div>
-      </div>
-      <div class="story-label">Alexander</div>
-    </div>
-    <div class="story-bubble" onclick="openReader(10)">
-      <div class="story-ring" style="--ring-a:#3a3a2a;--ring-b:#8E8A6B;">
-        <div class="story-inner">XI</div>
-      </div>
-      <div class="story-label">Fronto</div>
-    </div>
-    <div class="story-bubble" onclick="openReader(11)">
-      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#6B7A8E;">
-        <div class="story-inner">XII</div>
-      </div>
-      <div class="story-label">Alexander</div>
-    </div>
-    <div class="story-bubble" onclick="openReader(12)">
-      <div class="story-ring" style="--ring-a:#3a3a2a;--ring-b:#7A7A5B;">
-        <div class="story-inner">XIII</div>
-      </div>
-      <div class="story-label">Catulus</div>
-    </div>
-    <div class="story-bubble" onclick="openReader(13)">
-      <div class="story-ring" style="--ring-a:#2a3a2a;--ring-b:#5B7A5B;">
-        <div class="story-inner">XIV</div>
-      </div>
-      <div class="story-label">Severus</div>
-    </div>
     <div class="story-bubble" onclick="openReader(14)">
-      <div class="story-ring" style="--ring-a:#3a2a2a;--ring-b:#7A5B5B;">
-        <div class="story-inner">XV</div>
-      </div>
-      <div class="story-label">Maximus</div>
+      <div class="story-ring" style="--ring-a:#3a2a3a;--ring-b:#8A6B8E;"><div class="story-inner">X</div></div>
+      <div class="story-label">Alexander</div>
     </div>
     <div class="story-bubble" onclick="openReader(15)">
-      <div class="story-ring" style="--ring-a:#3a2a3a;--ring-b:#8A5B7A;">
-        <div class="story-inner">XVI</div>
-      </div>
-      <div class="story-label">Father</div>
+      <div class="story-ring" style="--ring-a:#3a3a2a;--ring-b:#8E8A6B;"><div class="story-inner">XI</div></div>
+      <div class="story-label">Fronto</div>
     </div>
     <div class="story-bubble" onclick="openReader(16)">
-      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#5B7A8A;">
-        <div class="story-inner">XVII</div>
-      </div>
+      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#6B7A8E;"><div class="story-inner">XII</div></div>
+      <div class="story-label">Alexander P.</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(17)">
+      <div class="story-ring" style="--ring-a:#3a3a2a;--ring-b:#7A7A5B;"><div class="story-inner">XIII</div></div>
+      <div class="story-label">Catulus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(18)">
+      <div class="story-ring" style="--ring-a:#2a3a2a;--ring-b:#5B7A5B;"><div class="story-inner">XIV</div></div>
+      <div class="story-label">Severus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(20)">
+      <div class="story-ring" style="--ring-a:#3a2a2a;--ring-b:#7A5B5B;"><div class="story-inner">XV</div></div>
+      <div class="story-label">Maximus</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(22)">
+      <div class="story-ring" style="--ring-a:#3a2a3a;--ring-b:#8A5B7A;"><div class="story-inner">XVI</div></div>
+      <div class="story-label">Father</div>
+    </div>
+    <div class="story-bubble" onclick="openReader(31)">
+      <div class="story-ring" style="--ring-a:#2a3a3a;--ring-b:#5B7A8A;"><div class="story-inner">XVII</div></div>
       <div class="story-label">Gods</div>
     </div>
   </div>
 
+  <!-- Grid panels — same mapping as stories -->
   <div class="grid-section">
-
-    <!-- Panel 1 -->
     <div class="panel" style="--panel-color:#5C2318;" onclick="openReader(0)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">I</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">Grandfather<br>Verus</div>
-        <div class="panel-count">4 verses</div>
-      </div>
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">I</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">Grandfather<br>Verus</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 2 -->
-    <div class="panel" style="--panel-color:#1E4030;" onclick="openReader(1)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">II</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">Natural<br>Father</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#3D2218;" onclick="openReader(1)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">II</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">Natural<br>Father</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 3 -->
-    <div class="panel" style="--panel-color:#131C36;" onclick="openReader(2)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">III</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From My<br>Mother</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#1E4030;" onclick="openReader(2)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">III</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From My<br>Mother</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 4 -->
-    <div class="panel" style="--panel-color:#3a2840;" onclick="openReader(3)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">IV</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">Great-<br>Grandfather</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#253645;" onclick="openReader(3)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">IV</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">Great-<br>Grandfather</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 5 -->
-    <div class="panel" style="--panel-color:#1a3a2a;" onclick="openReader(4)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">V</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From My<br>Tutor</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#131C36;" onclick="openReader(4)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">V</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From My<br>Tutor</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 6 -->
     <div class="panel" style="--panel-color:#382618;" onclick="openReader(5)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">VI</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">Diognetus<br>&amp; Truth</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">VI</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Diognetus</div><div class="panel-count">2 slides</div></div>
     </div>
-
-    <!-- Panel 7 -->
-    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(6)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">VII</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From<br>Rusticus</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(7)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">VII</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Rusticus</div><div class="panel-count">3 slides</div></div>
     </div>
-
-    <!-- Panel 8 -->
-    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(7)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">VIII</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From<br>Apollonius</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(10)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">VIII</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Apollonius</div><div class="panel-count">2 slides</div></div>
     </div>
-
-    <!-- Panel 9 -->
-    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(8)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">IX</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From<br>Sextus</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(12)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">IX</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Sextus</div><div class="panel-count">2 slides</div></div>
     </div>
-
-    <!-- Panel 10 -->
-    <div class="panel" style="--panel-color:#2a1f1f;" onclick="openReader(9)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">X</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">Alexander<br>Grammarian</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#2a1f1f;" onclick="openReader(14)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">X</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">Alexander<br>Grammarian</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 11 -->
-    <div class="panel" style="--panel-color:#1f2a1f;" onclick="openReader(10)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">XI</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From<br>Fronto</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#1f2a1f;" onclick="openReader(15)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">XI</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Fronto</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 12 -->
-    <div class="panel" style="--panel-color:#2a2a1f;" onclick="openReader(11)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">XII</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">Alexander<br>Platonist</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#2a2a1f;" onclick="openReader(16)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">XII</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">Alexander<br>Platonist</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 13 -->
-    <div class="panel" style="--panel-color:#1f1f2a;" onclick="openReader(12)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">XIII</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From<br>Catulus</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#1f1f2a;" onclick="openReader(17)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">XIII</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Catulus</div><div class="panel-count">1 slide</div></div>
     </div>
-
-    <!-- Panel 14 -->
-    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(13)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">XIV</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From<br>Severus</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#2a1f2a;" onclick="openReader(18)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">XIV</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Severus</div><div class="panel-count">2 slides</div></div>
     </div>
-
-    <!-- Panel 15 -->
-    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(14)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">XV</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From<br>Maximus</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#2a2818;" onclick="openReader(20)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">XV</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From<br>Maximus</div><div class="panel-count">2 slides</div></div>
     </div>
-
-    <!-- Panel 16 -->
-    <div class="panel" style="--panel-color:#1a1f2a;" onclick="openReader(15)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">XVI</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From My<br>Father</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#1a1f2a;" onclick="openReader(22)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">XVI</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From My<br>Father</div><div class="panel-count">9 slides</div></div>
     </div>
-
-    <!-- Panel 17 -->
-    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(16)">
-      <div class="panel-bg"></div>
-      <div class="panel-texture"></div>
-      <div class="panel-numeral">XVII</div>
-      <div class="panel-content">
-        <div class="panel-label">Meditation</div>
-        <div class="panel-title">From The<br>Gods</div>
-        <div class="panel-count">1 verse</div>
-      </div>
+    <div class="panel" style="--panel-color:#1f2a2a;" onclick="openReader(31)">
+      <div class="panel-bg"></div><div class="panel-texture"></div><div class="panel-numeral">XVII</div>
+      <div class="panel-content"><div class="panel-label">Meditation</div><div class="panel-title">From The<br>Gods</div><div class="panel-count">7 slides</div></div>
     </div>
-
   </div>
 
   <div class="bottom-nav">
-    <div class="nav-item active">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    </div>
-    <div class="nav-item" onclick="openSearch()">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    </div>
-    <div class="nav-item" onclick="openFavourites()">
-      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-    </div>
-    <div class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-    </div>
+    <div class="nav-item active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <div class="nav-item" onclick="openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+    <div class="nav-item" onclick="openFavourites()"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+    <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
   </div>
 </div>
 
@@ -1107,46 +349,35 @@
       <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
       Meditations
     </div>
-    <div style="flex:1; display:flex; justify-content: center;">
-      <div class="sentence-counter" id="counter">1 / 100</div>
+    <div style="flex:1;display:flex;justify-content:center;">
+      <div class="sentence-counter" id="counter">1 / 38</div>
     </div>
     <div class="heart-btn" id="heart-btn" onclick="toggleFavourite()">
       <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
     </div>
   </div>
-
   <div class="progress-bar-wrap">
-    <div class="progress-bar-fill" id="progress" style="width: 10%"></div>
+    <div class="progress-bar-fill" id="progress"></div>
   </div>
-
-  <div class="sentence-stage" id="stage">
+  <div class="sentence-stage">
     <div class="chapter-label" id="chapter-label">Book I · 1</div>
-    
-    <div class="flip-card" id="flip-card" onclick="toggleFlip()">
-      <div class="flip-card-inner">
-        <div class="flip-card-front">
-          <div class="sentence-text" id="sentence-text"></div>
-          <div class="flip-hint">tap to reveal notes</div>
-        </div>
-        <div class="flip-card-back">
-          <div style="font-family: 'Cormorant Garamond', serif; font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.75);" id="note-text"></div>
-          <div class="flip-hint">tap to return</div>
-        </div>
+    <div class="flip-card" id="flip-card" onclick="handleCardClick(event)">
+      <div class="flip-card-front">
+        <div class="sentence-text" id="sentence-text"></div>
+        <div class="flip-hint">tap to see notes</div>
+      </div>
+      <div class="flip-card-back">
+        <div class="notes-label">Notes</div>
+        <div id="note-text"></div>
+        <div class="flip-hint">tap to return</div>
       </div>
     </div>
-    
     <div class="attribution">— Marcus Aurelius, Meditations</div>
   </div>
-
   <div class="nav-arrows">
-    <div class="arrow-btn disabled" id="btn-up" onclick="navigate(-1)">
-      <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
-    </div>
-    <div class="arrow-btn" id="btn-down" onclick="navigate(1)">
-      <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-    </div>
+    <div class="arrow-btn disabled" id="btn-up" onclick="navigate(-1)"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></div>
+    <div class="arrow-btn" id="btn-down" onclick="navigate(1)"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
   </div>
-
   <div class="scroll-hint" id="scroll-hint">scroll or swipe to continue</div>
 </div>
 
@@ -1154,15 +385,10 @@
 <div class="screen hidden" id="favourites">
   <div class="fav-header">
     <div class="fav-title">Saved Verses</div>
-    <div class="header-icon" onclick="closeFavourites()">
-      <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </div>
+    <div class="header-icon" onclick="closeFavourites()"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
   </div>
   <div class="fav-list" id="fav-list">
-    <div class="fav-empty">
-      <div class="fav-empty-icon">♡</div>
-      <div class="fav-empty-text">No saved verses yet.<br>Heart a sentence to save it.</div>
-    </div>
+    <div class="fav-empty"><div class="fav-empty-icon">♡</div><div class="fav-empty-text">No saved verses yet.<br>Heart a verse to save it.</div></div>
   </div>
 </div>
 
@@ -1170,163 +396,221 @@
 <div class="screen hidden" id="search">
   <div class="search-header">
     <input type="text" class="search-input" id="search-input" placeholder="Search verses..." autocomplete="off">
-    <button class="search-close" onclick="closeSearch()">
-      <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </button>
+    <button class="search-close" onclick="closeSearch()"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="search-results" id="search-results">
-    <div class="search-empty">
-      <div class="search-empty-text">Start typing to search</div>
-    </div>
+    <div class="search-empty"><div class="search-empty-text">Start typing to search</div></div>
   </div>
 </div>
 
 <script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+// Each entry = one slide in the reader.
+// Meditations VI, VII, VIII, IX, XIV, XV, XVI, XVII are split into numbered parts.
+// Start indices: I=0 II=1 III=2 IV=3 V=4 VI=5 VII=7 VIII=10 IX=12 X=14 XI=15 XII=16 XIII=17 XIV=18 XV=20 XVI=22 XVII=31
+const n1  = "Marcus opens with his paternal grandfather. Decency and mild temper are foundational Stoic social virtues — the disposition to treat others fairly and to govern one's own reactions with equanimity.";
+const n2  = "Marcus' biological father died when he was around three years old. He relies on report as much as memory. Integrity and manliness become ideals drawn from a father he barely knew — virtue inherited through story.";
+const n3  = "Domitia Lucilla was an intelligent and cultivated woman from a very wealthy family who chose simplicity. She taught Marcus that virtue extends not merely to avoiding wrong actions but to avoiding wrong thoughts.";
+const n4  = "Private education under the best available teachers was the mark of the serious family. The greatest investment one can make is in the quality of intellectual and moral formation — not quantity of schooling but quality of instruction.";
+const n5  = "His tutor warned against the tribalism of spectator sport. The lesson is practical stoicism before philosophy: self-reliance, pain tolerance, and indifference to malicious gossip.";
+const n6  = "Diognetus introduced Marcus to philosophical skepticism and to the ascetic practices of the Greek tradition. The 'Greek training' meant sleeping on a camp-bed, wearing a simple cloak. Philosophy as a way of life, not merely a subject of study.";
+const n7  = "Junius Rusticus was a Stoic philosopher and twice consul under Marcus. He gave Marcus his own copy of Epictetus' Discourses — perhaps the single most important event in the intellectual formation of the Meditations. The emphasis throughout: authenticity over performance.";
+const n8  = "Apollonius of Chalcedon embodied the Stoic ideal of apatheia — freedom from being ruled by external events — while remaining intensely engaged with life. His steadiness in the face of pain and loss was a living proof, not a doctrine.";
+const n9  = "Sextus of Chaeronea combined intellectual mastery with genuine human warmth. He showed Marcus the Stoic paradox: that freedom from destructive passion enables rather than diminishes deep human connection.";
+const n10 = "A precise lesson in graceful correction — introducing the correct form naturally in conversation rather than calling attention to the mistake. Instruction through example rather than reproach.";
+const n11 = "Fronto, Rome's greatest living orator, taught Marcus the politics of power from the inside. Absolute rule breeds suspicion and hypocrisy; those born to privilege often lack the empathy born of earned relationship.";
+const n12 = "A sharp rebuke to busyness as a shield against obligation. The claim 'I am too busy' nearly always conceals a choice of priorities. Our duties to friends cannot be indefinitely deferred by claiming pressure of circumstances.";
+const n13 = "Catulus taught patient friendship — receiving even unjust criticism with equanimity and working toward restoration of warmth rather than vindication of oneself. Gratitude toward teachers is a mark of character.";
+const n14 = "Severus introduced Marcus to the great Stoic republicans — men who chose death over compromise with tyranny — and to the ideal of a monarchy that values above all the freedom of its subjects.";
+const n15 = "Claudius Maximus offered perhaps the fullest portrait of the Stoic sage in the Meditations: a man whose virtue was chosen rather than enforced, whose cheerfulness was unshakeable, whose rectitude needed no explanation.";
+const n16 = "Antoninus Pius, adoptive father and emperor from 138–161 AD. Marcus' tribute is extraordinary in its particularity — he notices not the grand gestures but small habits and daily choices. 'As by a man of leisure': a perfectly ordered inner life creates an appearance of effortlessness.";
+const n17 = "Book I closes with gratitude — not for abstract blessings but for specific, candid ones. Marcus thanks the gods for protecting him from circumstances that would have exposed his weaknesses, and acknowledges that even his virtue required divine assistance.";
+
 const sentences = [
-  { text: "From my grandfather Verus: decency and a mild temper.", chapter: "Book I · 1", bg: "#1a0d0a", note: "Marcus begins with his grandfather, Verus, emphasizing the foundational virtues of gentleness and emotional restraint that would define Stoic philosophy." },
-  { text: "From what they say and I remember of my natural father: integrity and manliness.", chapter: "Book I · 2", bg: "#1a0d0a", note: "The importance of integrity and true masculine virtue—not display or arrogance, but genuine character and moral strength." },
-  { text: "From my mother: piety, generosity, the avoidance of wrong-doing and even the thought of it; also simplicity of living, well clear of the habits of the rich.", chapter: "Book I · 3", bg: "#1a0d0a", note: "The teaching of piety, generosity, and asceticism. The idea of avoiding not just wrongdoing but even its temptation shows the depth of moral discipline." },
-  { text: "From my great-grandfather: not to have attended schools for the public; to have had good teachers at home, and to realize that this is the sort of thing on which one should spend lavishly.", chapter: "Book I · 4", bg: "#1a0d0a", note: "The value of private education and quality instruction—emphasizing that some things deserve unlimited investment." },
-  { text: "From my tutor: not to become a Green or Blue supporter at the races, or side with the Lights or Heavies in the amphitheatre; to tolerate pain and feel few needs; to work with my own hands and mind my own business; to be deaf to malicious gossip.", chapter: "Book I · 5", bg: "#0a1510", note: "A lesson against partisan passion and the distractions of popular entertainment. Focus on one's own work and indifference to slander." },
-  { text: "From Diognetus: to avoid empty enthusiasms; to disbelieve all that is talked by miracle-mongers and quacks about incantations, exorcism of demons, and the like; not to hold quail-fights or be excited by such sports; to tolerate plain speaking; to have an affinity for philosophy.", chapter: "Book I · 6", bg: "#0a1510", note: "The critical mind that rejects superstition and embraces reason. A foundation for philosophical investigation and intellectual humility." },
-  { text: "From Rusticus: to grasp the idea of wanting correction and treatment for my character; not to be diverted into a taste for rhetoric; to write letters in an unaffected style; to be readily recalled to conciliation with those who have given offence.", chapter: "Book I · 7", bg: "#090d18", note: "The willingness to be corrected and reformed. Authenticity over eloquence. Quick reconciliation and the rejection of pretense." },
-  { text: "From Apollonius: moral freedom, the certainty to ignore the dice of fortune, and have no other perspective, even for a moment, than that of reason alone; to be always the same man, unchanged in sudden pain, in the loss of a child, in lingering sickness.", chapter: "Book I · 8", bg: "#090d18", note: "The Stoic ideal of freedom through virtue alone, unchanging steadiness through reason, immune to fortune's reversals and life's tragedies." },
-  { text: "From Sextus: a kindly disposition, and the pattern of a household governed by the paterfamilias; the concept of life lived according to nature; an unaffected dignity; intuitive concern for his friends; an agreeable manner with all.", chapter: "Book I · 9", bg: "#090d18", note: "Natural living, genuine warmth without affectation, the balance between passion and freedom from passion, wearing learning lightly." },
-  { text: "From Alexander the grammarian: not to leap on mistakes, or captiously interrupt when anyone makes an error of vocabulary, syntax, or pronunciation, but neatly to introduce the correct form by way of answer, confirmation, or discussion.", chapter: "Book I · 10", bg: "#1a1410", note: "Gentle correction. The art of teaching without wounding pride, addressing the substance rather than the fault." },
-  { text: "From Fronto: to understand the effect of suspicion, caprice, and hypocrisy in the exercise of absolute rule; and that these people we call 'Patricians' are somewhat short of human affection.", chapter: "Book I · 11", bg: "#1a1410", note: "The corrupting nature of absolute power and the emptiness of status without genuine human connection." },
-  { text: "From Alexander the Platonist: rarely, and never without essential cause, to say or write to anyone that 'I am too busy'; nor to use similar excuses in constant avoidance of the proprieties inherent in our relations to our fellows.", chapter: "Book I · 12", bg: "#1a1410", note: "The importance of being present for others. Duty to friendship and community cannot be postponed by claims of necessity." },
-  { text: "From Catulus: not to spurn a friend's criticism, even if it may be an unreasonable complaint, but to try to restore his usual feelings; to speak of one's teachers with wholehearted gratitude; and a genuine love for children.", chapter: "Book I · 13", bg: "#1a1410", note: "Receptiveness to criticism, gratitude toward teachers, and the cultivation of affection toward the young." },
-  { text: "From Severus: love of family, love of truth, love of justice; to have conceived the idea of a balanced constitution, a commonwealth based on equality and freedom of speech, and of a monarchy which values above all the liberty of the subject.", chapter: "Book I · 14", bg: "#1a1410", note: "The vision of a just state. Equality, free speech, and the primary concern for subjects' freedom rather than the ruler's power." },
-  { text: "From Maximus: self-mastery, immune to any passing whim; good cheer in all circumstances, including illness; a nice balance of character, both gentle and dignified; the trust he inspired in everyone that he meant what he said and was well-intentioned in all that he did.", chapter: "Book I · 15", bg: "#1a1410", note: "Unwavering integrity. The kind of character that needs no explanation because deeds and words align perfectly." },
-  { text: "From my adoptive father: gentleness, and an immovable adherence to decisions made after full consideration; no vain taste for so-called honours; stamina and perseverance; a ready ear for anyone with any proposal for the common good; to reward impartially, giving everyone their due.", chapter: "Book I · 16", bg: "#1a140d", note: "True leadership: steady judgment, immunity to flattery, tireless dedication to the common good, and perfect justice in reward." },
-  { text: "From the gods: to have had good grandparents, good parents, a good sister, good teachers, good family, relatives, and friends—almost everything; and that I did not blunder into offending any of them; that my body has held out so far in a life such as mine.", chapter: "Book I · 17", bg: "#0a1a0f", note: "Gratitude. Recognition of Fortune's blessing in having been surrounded by virtue, and the grace to avoid ruin despite one's nature." },
+  // I
+  { chapter:"Book I · 1",   bg:"#1a0d0a", note:n1,
+    text:"From my grandfather Verus: decency and a mild temper." },
+  // II
+  { chapter:"Book I · 2",   bg:"#1a0d0a", note:n2,
+    text:"From what they say and I remember of my natural father: integrity and manliness." },
+  // III
+  { chapter:"Book I · 3",   bg:"#1a0d0a", note:n3,
+    text:"From my mother: piety, generosity, the avoidance of wrong-doing and even the thought of it; also simplicity of living, well clear of the habits of the rich." },
+  // IV
+  { chapter:"Book I · 4",   bg:"#1a0d0a", note:n4,
+    text:"From my great-grandfather: not to have attended schools for the public; to have had good teachers at home, and to realize that this is the sort of thing on which one should spend lavishly." },
+  // V
+  { chapter:"Book I · 5",   bg:"#0a1510", note:n5,
+    text:"From my tutor: not to become a Green or Blue supporter at the races, or side with the Lights or Heavies in the amphitheatre; to tolerate pain and feel few needs; to work with my own hands and mind my own business; to be deaf to malicious gossip." },
+  // VI — 2 slides
+  { chapter:"Book I · 6.1", bg:"#0a1510", note:n6,
+    text:"From Diognetus: to avoid empty enthusiasms; to disbelieve all that is talked by miracle-mongers and quacks about incantations, exorcism of demons, and the like; not to hold quail-fights or be excited by such sports; to tolerate plain speaking; to have an affinity for philosophy." },
+  { chapter:"Book I · 6.2", bg:"#0a1510", note:n6,
+    text:"To attend the lectures first of Baccheius, then of Tandasis and Marcianus; to write essays from a young age; to love the camp-bed, the hide blanket, and all else involved in the Greek training." },
+  // VII — 3 slides
+  { chapter:"Book I · 7.1", bg:"#090d18", note:n7,
+    text:"From Rusticus: to grasp the idea of wanting correction and treatment for my character; not to be diverted into a taste for rhetoric, so not writing up my own speculations, delivering my own little moral sermons, or presenting a glorified picture of the ascetic or the philanthropist." },
+  { chapter:"Book I · 7.2", bg:"#090d18", note:n7,
+    text:"To keep clear of speechifying, versifying, and pretentious language; not to walk around at home in ceremonial dress, or do anything else like that; to write letters in an unaffected style, like his own letter written to my mother from Sinuessa; to be readily recalled to conciliation with those who have taken or given offence, just as soon as they themselves are willing to turn back." },
+  { chapter:"Book I · 7.3", bg:"#090d18", note:n7,
+    text:"To read carefully, not satisfied with my own superficial thoughts or quick to accept the facile views of others; to have encountered the Discourses of Epictetus, to which he introduced me with his own copy." },
+  // VIII — 2 slides
+  { chapter:"Book I · 8.1", bg:"#090d18", note:n8,
+    text:"From Apollonius: moral freedom, the certainty to ignore the dice of fortune, and have no other perspective, even for a moment, than that of reason alone; to be always the same man, unchanged in sudden pain, in the loss of a child, in lingering sickness; to see clearly in his living example that a man can combine intensity and relaxation." },
+  { chapter:"Book I · 8.2", bg:"#090d18", note:n8,
+    text:"Not to be impatient in explanation; the observance of a man who clearly regarded as the least of his gifts his experience and skill in communicating his philosophical insights; the lesson of how to take apparent favours from one's friends, neither compromised by them nor insensitive in their rejection." },
+  // IX — 2 slides
+  { chapter:"Book I · 9.1", bg:"#1a1410", note:n9,
+    text:"From Sextus: a kindly disposition, and the pattern of a household governed by the paterfamilias; the concept of life lived according to nature; an unaffected dignity; intuitive concern for his friends; tolerance both of ordinary people and of the emptily opinionated; an agreeable manner with all, so that the pleasure of his conversation was greater than any flattery, and his very presence brought him the highest respect from all the company." },
+  { chapter:"Book I · 9.2", bg:"#1a1410", note:n9,
+    text:"Certainty of grasp and method in the discovery and organization of the essential principles of life; never to give the impression of anger or any other passion, but to combine complete freedom from passion with the greatest human affection; to praise without fanfare, and to wear great learning lightly." },
+  // X
+  { chapter:"Book I · 10",  bg:"#1a1410", note:n10,
+    text:"From Alexander the grammarian: not to leap on mistakes, or captiously interrupt when anyone makes an error of vocabulary, syntax, or pronunciation, but neatly to introduce the correct form of that particular expression by way of answer, confirmation, or discussion of the matter itself rather than its phrasing – or by some other such felicitous prompting." },
+  // XI
+  { chapter:"Book I · 11",  bg:"#1a1410", note:n11,
+    text:"From Fronto: to understand the effect of suspicion, caprice, and hypocrisy in the exercise of absolute rule; and that for the most part these people we call 'Patricians' are somewhat short of human affection." },
+  // XII
+  { chapter:"Book I · 12",  bg:"#1a1410", note:n12,
+    text:"From Alexander the Platonist: rarely, and never without essential cause, to say or write to anyone that 'I am too busy'; nor to use a similar excuse, advancing 'pressure of circumstances', in constant avoidance of the proprieties inherent in our relations to our fellows and contemporaries." },
+  // XIII
+  { chapter:"Book I · 13",  bg:"#1a1410", note:n13,
+    text:"From Catulus: not to spurn a friend's criticism, even if it may be an unreasonable complaint, but to try to restore his usual feelings; to speak of one's teachers with wholehearted gratitude, as is recorded of Domitius and Athenodotus; and a genuine love for children." },
+  // XIV — 2 slides
+  { chapter:"Book I · 14.1",bg:"#1a1410", note:n14,
+    text:"From Severus: love of family, love of truth, love of justice; to have come by his help to understand Thrasea, Helvidius, Cato, Dio, Brutus; to have conceived the idea of a balanced constitution, a commonwealth based on equality and freedom of speech, and of a monarchy which values above all the liberty of the subject." },
+  { chapter:"Book I · 14.2",bg:"#1a1410", note:n14,
+    text:"From him, too, a constant and vigorous respect for philosophy; beneficence, unstinting generosity, optimism; his confidence in the affection of his friends, his frankness with those who met with his censure, and open likes and dislikes, so that his friends did not need to guess at his wishes." },
+  // XV — 2 slides
+  { chapter:"Book I · 15.1",bg:"#1a1410", note:n15,
+    text:"From Maximus: self-mastery, immune to any passing whim; good cheer in all circumstances, including illness; a nice balance of character, both gentle and dignified; an uncomplaining energy for what needs to be done; the trust he inspired in everyone that he meant what he said and was well-intentioned in all that he did; proof against surprise or panic." },
+  { chapter:"Book I · 15.2",bg:"#1a1410", note:n15,
+    text:"In nothing either hurried or hesitant, never short of resource, never downcast or cringing, or on the other hand angry or suspicious; generosity in good works, and a forgiving and truthful nature; the impression he gave of undeviating rectitude as a path chosen rather than enforced; the fact that no one would ever have thought himself belittled by him, or presumed to consider himself superior to him; and a pleasant humour." },
+  // XVI — 9 slides
+  { chapter:"Book I · 16.1",bg:"#1a140d", note:n16,
+    text:"From my [adoptive] father: gentleness, and an immovable adherence to decisions made after full consideration; no vain taste for so-called honours; stamina and perseverance; a ready ear for anyone with any proposal for the common good; to reward impartially, giving everyone their due; experience of where to tighten, where to relax." },
+  { chapter:"Book I · 16.2",bg:"#1a140d", note:n16,
+    text:"Putting a stop to homosexual love of young men; a common courtesy, excusing his court from constant attendance at dinner with him and the obligation to accompany him out of town, and those kept away by some other commitment always found him no different towards them; focused and persistent in deliberation in council, never satisfied with first impressions and leaving a question prematurely." },
+  { chapter:"Book I · 16.3",bg:"#1a140d", note:n16,
+    text:"The concern to keep his friends, with no extremes of surfeit or favouritism; his own master in all things, and serene with it; foresight for the longer issues and unfussy control of the least detail; the check he put in his reign on acclamations and all forms of flattery." },
+  { chapter:"Book I · 16.4",bg:"#1a140d", note:n16,
+    text:"His constant watch on the needs of the empire, his stewardship of its resources, and his tolerance of some people's criticism in this area; no superstitious fear of the gods, nor with men any populism or obsequious courting of the mob, but a sober steadfastness in all things, and nowhere any vulgar or newfangled taste." },
+  { chapter:"Book I · 16.5",bg:"#1a140d", note:n16,
+    text:"In those things which conduce to the comfort of life — and here fortune gave him plenty — to enjoy them without pride or apology either, so no routine acceptance of their presence or regret in their absence; the fact that no one would ever describe him as a fraud or an impostor or a pedant, but rather as a man of mellow wisdom and mature experience, beyond flattery, able to take charge of his own and others' affairs." },
+  { chapter:"Book I · 16.6",bg:"#1a140d", note:n16,
+    text:"His high regard for genuine philosophers — for the other sort he had no hard words, but easily saw through them; sociability, too, and a sense of humour, not taken to excess; sensible care of his own body, neither vain nor valetudinarian, but not neglectful either, so that his own attention to himself left very little need for doctors, doses, or applications." },
+  { chapter:"Book I · 16.7",bg:"#1a140d", note:n16,
+    text:"His readiness to defer ungrudgingly to those with some special ability and to give them his own active support to reach acknowledged eminence in their own specialities; acting always in accordance with tradition, yet not making the preservation of tradition an overt aim; a settled habit in the same places and the same practices; to resume instantly after attacks of migraine, fresh again and vigorous for his usual work." },
+  { chapter:"Book I · 16.8",bg:"#1a140d", note:n16,
+    text:"Sense and moderation in the provision of shows, contracting of public works, doles and distributions — the acts of a man with an eye for precisely what needs to be done, not the glory of its doing; not one to bathe at all hours, no urge to build houses, not particular about food or the material and colour of his clothes, or youthful beauty in his slaves." },
+  { chapter:"Book I · 16.9",bg:"#1a140d", note:n16,
+    text:"Nothing about him was harsh, relentless, or impetuous — you would never say that he 'broke out a sweat': but everything was allotted its own time and thought, as by a man of leisure. What is recorded of Socrates would apply to him too: that he could regulate abstinence and enjoyment where many people are too weak-willed to abstain or enjoy too indulgently. Strength of character signifies the man of full and indomitable spirit, as was shown by Maximus in his illness." },
+  // XVII — 7 slides
+  { chapter:"Book I · 17.1",bg:"#0a1a0f", note:n17,
+    text:"From the gods: to have had good grandparents, good parents, a good sister, good teachers, good family, relatives, and friends — almost everything; and that I did not blunder into offending any of them, even though I had the sort of disposition which might indeed have resulted in some such offence — it was the grace of the gods that no set of circumstances likely to show me up ever arose." },
+  { chapter:"Book I · 17.2",bg:"#0a1a0f", note:n17,
+    text:"That I was not brought up any longer than I was with my grandfather's mistress, and that I kept my innocence, leaving sexual experience to the proper time and indeed somewhat beyond it. That I came under a ruler and a father who was to strip me of all conceit and bring me to realize that it is possible to live in a palace without feeling the need for bodyguards or fancy uniforms, candelabra, statues, or the other trappings of suchlike pomp." },
+  { chapter:"Book I · 17.3",bg:"#0a1a0f", note:n17,
+    text:"That I was blessed with a brother whose character could spur me to care for myself, and whose respect and affection were likewise a source of joy to me. That my children were not born short of intelligence or physically deformed. That I did not make further progress in rhetoric, poetry, and the other pursuits in which I could well have been absorbed, if I had felt this my right path." },
+  { chapter:"Book I · 17.4",bg:"#0a1a0f", note:n17,
+    text:"That I was quick to raise my tutors to the public office which I thought they desired and did not put them off with promises for the future. That I came to know Apollonius, Rusticus, Maximus. That I acquired a clear and constant picture of what is meant by the life according to nature, so that, with regard to the gods, their help and their inspiration, nothing now prevents me living the life of nature." },
+  { chapter:"Book I · 17.5",bg:"#0a1a0f", note:n17,
+    text:"My falling somewhat short, still, is due to my own fault and my failure to observe the promptings, not to say the instructions, of the gods. That my body has held out so far in a life such as mine. That I never touched Benedicta or Theodotus, and that later experience of sexual passion left me cured. That, though I was often angry with Rusticus, my behaviour never went to the point of regret." },
+  { chapter:"Book I · 17.6",bg:"#0a1a0f", note:n17,
+    text:"That my mother, fated to die young, nevertheless lived her last years with me. That whenever I wanted to help someone in poverty or some other need I was never told that there was no source of affordable money: and that I myself never fell into similar want of financial assistance from another. That my wife is as she is, so submissive, loving, and unaffected: and that I found no lack of suitable tutors for my children." },
+  { chapter:"Book I · 17.7",bg:"#0a1a0f", note:n17,
+    text:"That I was given help through dreams, especially how to avoid spitting blood and bouts of dizziness: and the response of the oracle at Caieta, 'Just as you use yourself'. That, for all my love of philosophy, I did not fall in with any sophist, or devote my time to the analysis of literature or logic, or busy myself with cosmic speculation. All these things need 'the help of gods and Fortune's favour'." }
 ];
 
+// ─── STATE ────────────────────────────────────────────────────────────────────
 let current = 0;
 let isTransitioning = false;
 let hintShown = false;
-let favourites = [];
 let isFlipped = false;
+let favourites = [];
+let wheelAccum = 0, wheelTimer = null;
 
-const readerEl = document.getElementById('reader');
+// ─── ELEMENTS ─────────────────────────────────────────────────────────────────
+const readerEl   = document.getElementById('reader');
 const flipCardEl = document.getElementById('flip-card');
 const sentenceEl = document.getElementById('sentence-text');
-const noteEl = document.getElementById('note-text');
-const counterEl = document.getElementById('counter');
+const noteEl     = document.getElementById('note-text');
+const counterEl  = document.getElementById('counter');
 const progressEl = document.getElementById('progress');
-const chapterEl = document.getElementById('chapter-label');
-const btnUp = document.getElementById('btn-up');
-const btnDown = document.getElementById('btn-down');
+const chapterEl  = document.getElementById('chapter-label');
+const btnUp      = document.getElementById('btn-up');
+const btnDown    = document.getElementById('btn-down');
 const scrollHint = document.getElementById('scroll-hint');
-const homeEl = document.getElementById('home');
-const heartBtn = document.getElementById('heart-btn');
-const favouritesEl = document.getElementById('favourites');
-const favListEl = document.getElementById('fav-list');
+const homeEl     = document.getElementById('home');
+const heartBtn   = document.getElementById('heart-btn');
+const favEl      = document.getElementById('favourites');
+const favListEl  = document.getElementById('fav-list');
+const searchEl   = document.getElementById('search');
+const searchInput = document.getElementById('search-input');
+const searchResultsEl = document.getElementById('search-results');
+
+// ─── FLIP CARD ────────────────────────────────────────────────────────────────
+function handleCardClick(e) {
+  // Don't toggle if user clicked the scrollable text areas
+  if (e.target === sentenceEl || e.target === noteEl) return;
+  toggleFlip();
+}
 
 function toggleFlip() {
-  flipCardEl.classList.toggle('flipped');
-  isFlipped = flipCardEl.classList.contains('flipped');
+  isFlipped = !isFlipped;
+  flipCardEl.classList.toggle('flipped', isFlipped);
 }
 
 function resetFlip() {
-  flipCardEl.classList.remove('flipped');
   isFlipped = false;
+  flipCardEl.classList.remove('flipped');
 }
 
-// Load favourites from localStorage
+// ─── FAVOURITES ───────────────────────────────────────────────────────────────
 function loadFavourites() {
-  const stored = localStorage.getItem('stoic-scroll-favourites');
-  favourites = stored ? JSON.parse(stored) : [];
+  try { favourites = JSON.parse(localStorage.getItem('stoic-scroll-favs') || '[]'); } catch(e) { favourites = []; }
 }
-
-// Save favourites to localStorage
 function saveFavourites() {
-  localStorage.setItem('stoic-scroll-favourites', JSON.stringify(favourites));
+  try { localStorage.setItem('stoic-scroll-favs', JSON.stringify(favourites)); } catch(e) {}
 }
+function isFavourited(i) { return favourites.some(f => f.index === i); }
 
-// Check if current sentence is favourited
-function isFavourited(index) {
-  return favourites.some(f => f.index === index);
-}
-
-// Toggle favourite
 function toggleFavourite() {
-  const index = current;
-  const isFav = isFavourited(index);
-  
-  if (isFav) {
-    favourites = favourites.filter(f => f.index !== index);
+  if (isFavourited(current)) {
+    favourites = favourites.filter(f => f.index !== current);
     heartBtn.classList.remove('liked');
   } else {
-    favourites.push({
-      index: index,
-      text: sentences[index].text,
-      chapter: sentences[index].chapter
-    });
+    favourites.push({ index: current, text: sentences[current].text, chapter: sentences[current].chapter });
     heartBtn.classList.add('liked');
   }
-  
   saveFavourites();
 }
 
-// Update heart button state
-function updateHeartButton() {
-  if (isFavourited(current)) {
-    heartBtn.classList.add('liked');
-  } else {
-    heartBtn.classList.remove('liked');
-  }
-}
+function updateHeartButton() { heartBtn.classList.toggle('liked', isFavourited(current)); }
 
-// Open favourites screen
-function openFavourites() {
-  homeEl.classList.add('hidden');
-  favouritesEl.classList.remove('hidden');
-  renderFavourites();
-}
+function openFavourites() { homeEl.classList.add('hidden'); favEl.classList.remove('hidden'); renderFavourites(); }
+function closeFavourites() { favEl.classList.add('hidden'); homeEl.classList.remove('hidden'); }
 
-// Close favourites screen
-function closeFavourites() {
-  favouritesEl.classList.add('hidden');
-  homeEl.classList.remove('hidden');
-}
-
-// Render favourites list
 function renderFavourites() {
-  if (favourites.length === 0) {
-    favListEl.innerHTML = `<div class="fav-empty">
-      <div class="fav-empty-icon">♡</div>
-      <div class="fav-empty-text">No saved verses yet.<br>Heart a sentence to save it.</div>
-    </div>`;
+  if (!favourites.length) {
+    favListEl.innerHTML = `<div class="fav-empty"><div class="fav-empty-icon">♡</div><div class="fav-empty-text">No saved verses yet.<br>Heart a verse to save it.</div></div>`;
     return;
   }
-
-  favListEl.innerHTML = favourites.map((fav, i) => `
-    <div class="fav-item" onclick="viewFavourite(${fav.index})">
-      <div class="fav-chapter">${fav.chapter}</div>
-      <div class="fav-text">${fav.text}</div>
-      <div class="fav-delete" onclick="event.stopPropagation(); deleteFavourite(${i})">Remove</div>
-    </div>
-  `).join('');
+  favListEl.innerHTML = favourites.map((f, i) => `
+    <div class="fav-item" onclick="viewFavourite(${f.index})">
+      <div class="fav-chapter">${f.chapter}</div>
+      <div class="fav-text">${f.text}</div>
+      <div class="fav-delete" onclick="event.stopPropagation();deleteFavourite(${i})">Remove</div>
+    </div>`).join('');
 }
 
-// View a favourited sentence
-function viewFavourite(index) {
-  closeFavourites();
-  openReader(index);
-}
+function viewFavourite(index) { closeFavourites(); openReader(index); }
+function deleteFavourite(i) { favourites.splice(i, 1); saveFavourites(); renderFavourites(); }
 
-// Delete a favourite
-function deleteFavourite(i) {
-  favourites.splice(i, 1);
-  saveFavourites();
-  renderFavourites();
-}
-
+// ─── READER ───────────────────────────────────────────────────────────────────
 function openReader(index) {
   current = index;
-  renderSentence(false);
-  updateHeartButton();
+  renderSentence();
   homeEl.classList.add('hidden');
   readerEl.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -1338,25 +622,17 @@ function closeReader() {
   document.body.style.overflow = 'auto';
 }
 
-function renderSentence(animate) {
+function renderSentence() {
   const s = sentences[current];
-  readerEl.style.setProperty('--reader-bg', s.bg);
-
-  const pct = ((current + 1) / sentences.length) * 100;
+  readerEl.style.background = s.bg;
   counterEl.textContent = (current + 1) + ' / ' + sentences.length;
-  progressEl.style.width = pct + '%';
+  progressEl.style.width = ((current + 1) / sentences.length * 100) + '%';
   chapterEl.textContent = s.chapter;
   sentenceEl.textContent = s.text;
-  noteEl.textContent = s.note || 'No additional notes for this passage.';
-
+  noteEl.textContent = s.note;
   btnUp.classList.toggle('disabled', current === 0);
   btnDown.classList.toggle('disabled', current === sentences.length - 1);
-
-  if (!hintShown && current > 0) {
-    scrollHint.style.opacity = '0';
-    hintShown = true;
-  }
-  
+  if (!hintShown && current > 0) { scrollHint.style.opacity = '0'; hintShown = true; }
   updateHeartButton();
   resetFlip();
 }
@@ -1369,148 +645,80 @@ function navigate(dir) {
   isTransitioning = true;
   resetFlip();
 
-  sentenceEl.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+  sentenceEl.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
   sentenceEl.style.opacity = '0';
-  sentenceEl.style.transform = dir > 0 ? 'translateY(-30px)' : 'translateY(30px)';
+  sentenceEl.style.transform = dir > 0 ? 'translateY(-26px)' : 'translateY(26px)';
 
   setTimeout(() => {
     current = next;
     const s = sentences[current];
     readerEl.style.background = s.bg;
-
     sentenceEl.textContent = s.text;
-    noteEl.textContent = s.note || 'No additional notes for this passage.';
+    noteEl.textContent = s.note;
     chapterEl.textContent = s.chapter;
     sentenceEl.style.transition = 'none';
-    sentenceEl.style.transform = dir > 0 ? 'translateY(30px)' : 'translateY(-30px)';
+    sentenceEl.style.transform = dir > 0 ? 'translateY(26px)' : 'translateY(-26px)';
     sentenceEl.style.opacity = '0';
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        sentenceEl.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
-        sentenceEl.style.opacity = '1';
-        sentenceEl.style.transform = 'translateY(0)';
-
-        const pct = ((current + 1) / sentences.length) * 100;
-        counterEl.textContent = (current + 1) + ' / ' + sentences.length;
-        progressEl.style.width = pct + '%';
-        chapterEl.textContent = sentences[current].chapter;
-
-        btnUp.classList.toggle('disabled', current === 0);
-        btnDown.classList.toggle('disabled', current === sentences.length - 1);
-
-        if (!hintShown) {
-          scrollHint.style.opacity = '0';
-          hintShown = true;
-        }
-        
-        updateHeartButton();
-
-        setTimeout(() => { isTransitioning = false; }, 300);
-      });
-    });
-  }, 220);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      sentenceEl.style.transition = 'opacity 0.32s ease, transform 0.32s ease';
+      sentenceEl.style.opacity = '1';
+      sentenceEl.style.transform = 'translateY(0)';
+      counterEl.textContent = (current + 1) + ' / ' + sentences.length;
+      progressEl.style.width = ((current + 1) / sentences.length * 100) + '%';
+      btnUp.classList.toggle('disabled', current === 0);
+      btnDown.classList.toggle('disabled', current === sentences.length - 1);
+      if (!hintShown) { scrollHint.style.opacity = '0'; hintShown = true; }
+      updateHeartButton();
+      setTimeout(() => { isTransitioning = false; }, 280);
+    }));
+  }, 200);
 }
 
-// Search
-const searchEl = document.getElementById('search');
-const searchInput = document.getElementById('search-input');
-const searchResultsEl = document.getElementById('search-results');
-
-function openSearch() {
-  homeEl.classList.add('hidden');
-  searchEl.classList.remove('hidden');
-  setTimeout(() => searchInput.focus(), 100);
-}
-
-function closeSearch() {
-  searchEl.classList.add('hidden');
-  homeEl.classList.remove('hidden');
-  searchInput.value = '';
-}
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+function openSearch() { homeEl.classList.add('hidden'); searchEl.classList.remove('hidden'); setTimeout(() => searchInput.focus(), 100); }
+function closeSearch() { searchEl.classList.add('hidden'); homeEl.classList.remove('hidden'); searchInput.value = ''; }
 
 function handleSearch(query) {
   const q = query.toLowerCase().trim();
-  
-  if (!q) {
-    searchResultsEl.innerHTML = `<div class="search-empty">
-      <div class="search-empty-text">Start typing to search</div>
-    </div>`;
-    return;
-  }
-
-  const results = sentences
-    .map((s, i) => ({ ...s, index: i }))
-    .filter(s => s.text.toLowerCase().includes(q));
-
-  if (results.length === 0) {
-    searchResultsEl.innerHTML = `<div class="search-empty">
-      <div class="search-empty-text">No verses found</div>
-    </div>`;
-    return;
-  }
-
-  searchResultsEl.innerHTML = results.map(r => {
-    const highlighted = r.text.replace(
-      new RegExp(`(${q})`, 'gi'),
-      '<mark>$1</mark>'
-    );
-    return `
-      <div class="search-result-item" onclick="viewSearchResult(${r.index})">
-        <div class="search-result-chapter">${r.chapter}</div>
-        <div class="search-result-text">${highlighted}</div>
-      </div>
-    `;
-  }).join('');
+  if (!q) { searchResultsEl.innerHTML = `<div class="search-empty"><div class="search-empty-text">Start typing to search</div></div>`; return; }
+  const results = sentences.map((s, i) => ({ ...s, index: i })).filter(s => s.text.toLowerCase().includes(q));
+  if (!results.length) { searchResultsEl.innerHTML = `<div class="search-empty"><div class="search-empty-text">No verses found</div></div>`; return; }
+  searchResultsEl.innerHTML = results.map(r => `
+    <div class="search-result-item" onclick="viewSearchResult(${r.index})">
+      <div class="search-result-chapter">${r.chapter}</div>
+      <div class="search-result-text">${r.text.replace(new RegExp('('+q+')', 'gi'), '<mark>$1</mark>')}</div>
+    </div>`).join('');
 }
 
-function viewSearchResult(index) {
-  closeSearch();
-  openReader(index);
-}
+function viewSearchResult(index) { closeSearch(); openReader(index); }
+searchInput.addEventListener('input', e => handleSearch(e.target.value));
 
-// Search input listener
-searchInput.addEventListener('input', (e) => handleSearch(e.target.value));
+// ─── INPUT EVENTS ─────────────────────────────────────────────────────────────
 window.addEventListener('wheel', (e) => {
   if (readerEl.classList.contains('hidden')) return;
   e.preventDefault();
   wheelAccum += e.deltaY;
   clearTimeout(wheelTimer);
   wheelTimer = setTimeout(() => { wheelAccum = 0; }, 150);
-  if (Math.abs(wheelAccum) > 60) {
-    navigate(wheelAccum > 0 ? 1 : -1);
-    wheelAccum = 0;
-  }
+  if (Math.abs(wheelAccum) > 60) { navigate(wheelAccum > 0 ? 1 : -1); wheelAccum = 0; }
 }, { passive: false });
 
-// Touch
 let touchStartY = 0;
-window.addEventListener('touchstart', (e) => {
-  if (readerEl.classList.contains('hidden')) return;
-  touchStartY = e.touches[0].clientY;
-}, { passive: true });
+window.addEventListener('touchstart', e => { if (!readerEl.classList.contains('hidden')) touchStartY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', e => { if (!readerEl.classList.contains('hidden')) { const dy = touchStartY - e.changedTouches[0].clientY; if (Math.abs(dy) > 45) navigate(dy > 0 ? 1 : -1); } }, { passive: true });
 
-window.addEventListener('touchend', (e) => {
-  if (readerEl.classList.contains('hidden')) return;
-  const dy = touchStartY - e.changedTouches[0].clientY;
-  if (Math.abs(dy) > 45) navigate(dy > 0 ? 1 : -1);
-}, { passive: true });
-
-// Keyboard
-window.addEventListener('keydown', (e) => {
-  if (!searchEl.classList.contains('hidden')) {
-    if (e.key === 'Escape') closeSearch();
-    return;
-  }
+window.addEventListener('keydown', e => {
+  if (!searchEl.classList.contains('hidden')) { if (e.key === 'Escape') closeSearch(); return; }
   if (readerEl.classList.contains('hidden')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') navigate(1);
-  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') navigate(-1);
+  if (e.key === 'ArrowUp'   || e.key === 'ArrowLeft')  navigate(-1);
   if (e.key === 'Escape') closeReader();
 });
 
-// Init
+// ─── INIT ─────────────────────────────────────────────────────────────────────
 loadFavourites();
-renderSentence(false);
+renderSentence();
 </script>
 </body>
 </html>
